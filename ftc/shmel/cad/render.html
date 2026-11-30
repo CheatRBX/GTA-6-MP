@@ -1,0 +1,53 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>render</title>
+<style>html,body{margin:0;background:#fff;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const q=new URLSearchParams(location.search);
+const step=+(q.get('step')||99), view=q.get('view')||'iso', hl=q.get('hl')!=='0', W=+(q.get('w')||1200), H=+(q.get('h')||900);
+const bg=q.get('bg')||'#ffffff'; const hide=q.get('hide')?new RegExp(q.get('hide')):null; const clipX=q.get('clipx')!==null?+q.get('clipx'):null;
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(1);renderer.setSize(W,H);renderer.setClearColor(bg);
+renderer.outputColorSpace=THREE.SRGBColorSpace; renderer.localClippingEnabled=true;
+document.body.appendChild(renderer.domElement);
+const scene=new THREE.Scene();
+scene.add(new THREE.HemisphereLight(0xffffff,0x8899aa,1.6));
+const d1=new THREE.DirectionalLight(0xffffff,1.6);d1.position.set(400,-600,900);scene.add(d1);
+const d2=new THREE.DirectionalLight(0xffffff,0.7);d2.position.set(-600,500,300);scene.add(d2);
+new GLTFLoader().load(q.get('glb')||'out/shmel.glb',g=>{
+  const root=g.scene;
+  // glTF is Y-up; CadQuery exports Z-up coordinates converted to Y-up: rotate back so Z is up
+  root.rotation.x=0;
+  scene.add(root);
+  root.traverse(o=>{
+    if(!o.isMesh)return;
+    let n=o.name||'';let p=o;while(p&&!/^S\d\d_/.test(p.name||'')){p=p.parent}
+    const nm=p?p.name:n; const s=+(nm.slice(1,3))||0;
+    o.userData.step=s;
+    const m=o.material.clone(); o.material=m;
+    if(m.opacity<0.99||(m.color&&false)){m.transparent=true;m.depthWrite=false}
+    if(clipX!==null){m.clippingPlanes=[new THREE.Plane(new THREE.Vector3(-1,0,0),clipX)]}
+    m.side=THREE.DoubleSide; m.metalness=Math.min(m.metalness??0,0.25); m.roughness=0.55;
+    if(s>step||(hide&&hide.test(nm))) o.visible=false;
+    else if(hl && s===step && step<99){m.emissive=new THREE.Color(0x3a8bff);m.emissiveIntensity=0.35}
+    else if(hl && step<99 && s<step){m.color.lerp(new THREE.Color(0xdddddd),0.35)}
+  });
+  const box=new THREE.Box3();root.traverse(o=>{if(o.isMesh&&o.visible){o.updateWorldMatrix(true,false);box.expandByObject(o)}});
+  let c=box.getCenter(new THREE.Vector3()); const sz=box.getSize(new THREE.Vector3());
+  if(q.get('at')){const [ay,az]=q.get('at').split(',').map(Number); c=new THREE.Vector3(0,az,-ay);}
+  const r=Math.max(sz.x,sz.y,sz.z);
+  let cam;
+  const dirs={iso:[1,0.8,-1.1],iso2:[-1.1,0.9,1],front:[0,0,-1],side:[1,0,0],top:[0,1,0.0001],rear:[0,0,1],left:[-1,0,0],isofront:[0.9,0.7,-1.3]};
+  // glTF space: X right, Y up, Z = -Y_cad (forward). CadQuery: Y forward -> glTF -Z. So "front" view looks from +Y_cad = -Z
+  const dv=new THREE.Vector3(...(dirs[view]||dirs.iso)).normalize();
+  if(q.get('ortho')==='1'||['front','side','top','rear','left'].includes(view)){
+    const s=r*0.62/(+(q.get('zoom')||1)); cam=new THREE.OrthographicCamera(-s*W/H,s*W/H,s,-s,-5000,5000);
+  } else { cam=new THREE.PerspectiveCamera(30,W/H,1,10000); }
+  const dist=r*2.3/(+(q.get('zoom')||1));
+  cam.position.copy(c.clone().add(dv.multiplyScalar(dist)));cam.up.set(0,1,0);cam.lookAt(c);
+  renderer.render(scene,cam); window.__done=true;
+});
+</script></body></html>
