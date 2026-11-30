@@ -121,7 +121,8 @@ def buy_panel(sc):
             + ('<div><span class="muted">Набор FTC Starter Kit 2026–27</span><br><b>$899.99</b>'
                '<div class="muted" style="font-size:.8rem">для команд FTC — $674.99</div></div>' if sc == "B" else
                f'<div><span class="muted">Без пульта Driver Hub</span><br><b>${fmt_money(d["grand"] - 275)}</b></div>')
-            + f'<button class="btn" type="button" data-copy="order{sc}">Скопировать список для заказа</button>'
+            + f'<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" data-copy="order{sc}">Скопировать список для заказа</button>'
+            f'<a class="btn" style="text-decoration:none" href="shopping_{sc}.csv" download>Скачать CSV для Excel</a></div>'
             f'<pre id="order{sc}" hidden>{E(order)}</pre></div>')
     body = []
     for g, gname in groups.items():
@@ -519,6 +520,23 @@ def copy_assets():
             os.remove(p)
 
 
+def build_csv():
+    """CSV для Excel (русская локаль): UTF-8 с BOM, разделитель «;», десятичная запятая."""
+    import csv
+    def num(v):
+        return f"{v:.2f}".replace(".", ",") if isinstance(v, float) else v
+    for sc in ("A", "B"):
+        with open(os.path.join(HERE, f"shopping_{sc}.csv"), "w", encoding="utf-8-sig", newline="") as f:
+            w = csv.writer(f, delimiter=";")
+            w.writerow(["Группа", "Деталь", "Артикул", "Нужно, шт", "Есть в наборе", "В упаковке", "Купить, уп.", "Цена $",
+                        "Сумма $", "Где используется", "Примечание", "Ссылка"])
+            for r in bom[sc]["rows"]:
+                w.writerow([bom["groups"][r["group"]], name(r["sku"]), r["sku"], r["need"], r["from_kit"], r["pack"], r["buy"],
+                            num(float(r["price"] or 0)), num(float(r["total"] or 0)), r["where"], r["note"], r["url"]])
+            w.writerow([])
+            w.writerow(["", "ИТОГО", "", "", "", "", "", "", num(float(bom[sc]["grand"]))])
+
+
 def build_xlsx():
     try:
         import openpyxl
@@ -557,4 +575,5 @@ if __name__ == "__main__":
     copy_assets()
     build_web()
     build_print()
+    build_csv()
     build_xlsx()
