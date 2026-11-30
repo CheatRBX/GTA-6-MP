@@ -1,0 +1,5 @@
+vendor/
+__pycache__/
+out/shmel_detail.glb
+out/shmel_hq.glb
+out/shmel_detail.step
