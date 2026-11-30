@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><title>ШМЕЛЬ — инструкция по сборке</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Unbounded:wght@600;700&display=swap">
+<style>
+@page{size:A4;margin:11mm 11mm 13mm 11mm}
+*{box-sizing:border-box}
+body{margin:0;font-family:"IBM Plex Sans",Arial,sans-serif;font-size:10.5pt;line-height:1.42;color:#14181d;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{page-break-after:always;break-after:page;position:relative;min-height:268mm;display:flex;flex-direction:column;gap:3.2mm}
+.page:last-child{page-break-after:auto}
+h1,h2,h3,h4{margin:0;line-height:1.15}
+h2{font-family:Unbounded,sans-serif;font-weight:600;font-size:17pt}
+h3{font-size:12pt}
+h4{font-size:7.5pt;text-transform:uppercase;letter-spacing:.09em;color:#596370;font-weight:700}
+code,.num{font-family:"JetBrains Mono",monospace}
+code{font-size:.86em;background:#f3f5f7;border:1px solid #d4dae1;border-radius:3px;padding:0 .25em}
+.muted{color:#596370}
+.bar{display:flex;align-items:center;gap:4mm;border-bottom:2.2pt solid #14181d;padding-bottom:2mm}
+.bar .n{font-family:Unbounded,sans-serif;font-weight:700;font-size:20pt;background:#f2b705;border-radius:2.5mm;padding:1.5mm 3.5mm;min-width:16mm;text-align:center}
+.bar .t{flex:1}
+.bar .t h2{font-size:15pt}
+.bar .meta{font-size:8.5pt;color:#596370}
+.bar .pct{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:10pt;text-align:right}
+.prog{height:2.2mm;background:#e8ecf0;border-radius:1mm;overflow:hidden;margin-top:1mm}
+.prog i{display:block;height:100%;background:#1d7a45}
+.need{display:flex;flex-wrap:wrap;gap:2mm;background:#f5f7f9;border:1px solid #d4dae1;border-radius:2.5mm;padding:2.5mm}
+.need h4{width:100%}
+.nd{width:27mm;border:1px solid #d4dae1;border-radius:2mm;background:#fff;padding:1.2mm;position:relative;display:flex;flex-direction:column;gap:.8mm}
+.nd .th{height:16mm;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.nd img{max-height:16mm;max-width:100%}
+.nd .q{position:absolute;top:1mm;left:1mm;background:#f2b705;font:700 8pt/1 "JetBrains Mono",monospace;border-radius:1.2mm;padding:.9mm 1.1mm}
+.nd span{font-size:6.6pt;line-height:1.18}
+.shots{display:grid;gap:2mm}
+.shots img{width:100%;display:block;border:1px solid #d4dae1;border-radius:2mm}
+.shots.two{grid-template-columns:1fr 1fr}
+.cols{display:grid;grid-template-columns:1.35fr 1fr;gap:5mm}
+ol.do{margin:1mm 0 0;padding-left:5.5mm;display:grid;gap:1.6mm}
+ol.do li::marker{font-family:"JetBrains Mono",monospace;font-weight:700}
+.check{background:#e2f3e8;border-radius:2mm;padding:2mm 3mm;font-size:9.5pt}
+.check b{color:#1d7a45}
+.check ul{margin:1mm 0 0;padding-left:4mm}
+.warn{background:#fff4cc;border-radius:2mm;padding:2mm 3mm;font-size:9.5pt;margin-top:2mm}
+.src{font-size:8pt;color:#596370;margin-top:2mm}
+table{border-collapse:collapse;width:100%;font-size:8.6pt}
+th,td{border-bottom:.5pt solid #d4dae1;padding:1.2mm 1.6mm;text-align:left;vertical-align:middle}
+th{font-size:6.8pt;text-transform:uppercase;letter-spacing:.06em;color:#596370;background:#f3f5f7}
+td.num,th.num{text-align:right;white-space:nowrap}
+td.th img{height:9mm;width:auto;display:block}
+tr.grp td{background:#14181d;color:#fff;font-weight:700;font-size:8pt;letter-spacing:.04em}
+tr.have td{color:#7d8792}
+.chip{display:inline-block;font-size:6.8pt;font-weight:700;padding:.4mm 1.6mm;border-radius:5mm;background:#e2f3e8;color:#1d7a45}
+.cover{justify-content:space-between}
+.cover h1{font-family:Unbounded,sans-serif;font-weight:700;font-size:54pt;letter-spacing:-.02em}
+.cover h1 span{background:linear-gradient(transparent 62%,#f2b705 62%,#f2b705 92%,transparent 92%)}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid #d4dae1;border-radius:2.5mm;overflow:hidden}
+.fact{padding:2.4mm 3mm;border-right:1px solid #d4dae1;border-bottom:1px solid #d4dae1}
+.fact b{display:block;font-family:"JetBrains Mono",monospace;font-size:11pt}
+.fact span{font-size:8pt;color:#596370}
+.toc{columns:2;column-gap:8mm;font-size:9.5pt}
+.toc div{break-inside:avoid;padding:.6mm 0;border-bottom:.5pt dotted #c3cad3;display:flex;justify-content:space-between}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:5mm}
+.card{border:1px solid #d4dae1;border-radius:2.5mm;padding:3mm 3.5mm}
+ul.tight{margin:1mm 0 0;padding-left:4.5mm;display:grid;gap:.8mm}
+.svgwrap svg{width:100%;height:auto}
+.wb{fill:#f5f7f9;stroke:#c3cad3;stroke-width:1.5}.wt{fill:#14181d;font-family:"IBM Plex Sans",Arial;font-size:13px}.ws{fill:#596370;font-family:"JetBrains Mono",monospace;font-size:11px}
+.wp{stroke:#d32f2f;stroke-width:3;fill:none}.wn{stroke:#14181d;stroke-width:2;fill:none}.wd{stroke:#1f5bd0;stroke-width:2;fill:none}.wy{stroke:#f2b705;stroke-width:2.5;fill:none}
+.cl{list-style:none;margin:0;padding:0;display:grid;gap:1.6mm}
+.cl li{display:grid;grid-template-columns:5mm 1fr auto;gap:2.5mm;align-items:start;border:1px solid #d4dae1;border-radius:2mm;padding:1.8mm 2.5mm;font-size:9.5pt}
+.cl .box{width:4mm;height:4mm;border:1.2pt solid #14181d;border-radius:.8mm;margin-top:.5mm}
+.foot{position:absolute;bottom:-8mm;left:0;right:0;font-size:7pt;color:#8a939e;display:flex;justify-content:space-between}
+.duo{display:grid;grid-template-columns:1fr;gap:2mm}
+.duo img{width:100%;border:1px solid #d4dae1;border-radius:2mm}
+.drill2{display:grid;grid-template-columns:1fr 1fr;gap:4mm}
+.drill2 h4{margin-bottom:1mm}
+.drill2 .tpl{width:100%;display:block;border:1px solid #d4dae1;border-radius:1.5mm;margin-top:2mm}
+.drill2 td,.drill2 th{padding:.8mm 1.2mm}
+.shots img{max-height:112mm;object-fit:contain;background:#fff}
+.page.compact .shots img{max-height:90mm}
+.svgwrap svg{max-height:84mm}
+img.fig{width:100%;max-height:96mm;object-fit:contain;border:1px solid #d4dae1;border-radius:2mm;background:#fff}
+tr{break-inside:avoid}
+td code{white-space:nowrap}
+thead{display:table-header-group}
+</style></head><body>
+{{PAGES}}
+</body></html>

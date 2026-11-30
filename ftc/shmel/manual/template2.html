@@ -1,0 +1,406 @@
+<title>Робот ШМЕЛЬ</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Unbounded:wght@600;700&display=swap">
+<style>
+/* Layout: инструкция в стиле goBILDA — крупные кадры шагов, «Понадобится» с картинками деталей, жёлтый — маркер действия */
+:root{
+  --bg:#eef1f4; --panel:#ffffff; --panel-2:#f5f7f9; --fg:#14181d; --muted:#596370; --line:#d4dae1;
+  --accent:#f2b705; --accent-ink:#7a5a00; --accent-soft:#fff4cc; --ink-on-accent:#1b1500;
+  --ok:#1d7a45; --ok-soft:#e2f3e8; --warn-soft:#fff4cc; --info:#1f5bd0; --info-soft:#e5ecfb;
+  --shot:#ffffff;
+  --f-display:"Unbounded","IBM Plex Sans",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1317; --panel:#171c22; --panel-2:#1e242b; --fg:#e8ecf1; --muted:#9aa5b2; --line:#2b333c;
+  --accent:#f5c42c; --accent-ink:#f5c42c; --accent-soft:#3a3010; --ink-on-accent:#1b1500;
+  --ok:#62d391; --ok-soft:#13301f; --warn-soft:#3a3010; --info:#8fb0ff; --info-soft:#17233d; --shot:#ffffff; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1317; --panel:#171c22; --panel-2:#1e242b; --fg:#e8ecf1; --muted:#9aa5b2; --line:#2b333c;
+  --accent:#f5c42c; --accent-ink:#f5c42c; --accent-soft:#3a3010; --ink-on-accent:#1b1500;
+  --ok:#62d391; --ok-soft:#13301f; --warn-soft:#3a3010; --info:#8fb0ff; --info-soft:#17233d; --shot:#ffffff; color-scheme:dark}
+*{box-sizing:border-box}
+img{height:auto;max-width:100%}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 56px}
+a{color:var(--info)}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+code,.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+code{font-size:.84em;background:var(--panel-2);border:1px solid var(--line);border-radius:4px;padding:0 .3em}
+.muted{color:var(--muted)}
+h1,h2,h3,h4{text-wrap:balance;line-height:1.2;margin:0}
+h2{font-family:var(--f-display);font-weight:600;font-size:clamp(1.4rem,2.8vw,1.9rem);letter-spacing:-.01em}
+h3{font-size:1.15rem}
+h4{font-size:.76rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:600}
+.wrap{max-width:1180px;margin:0 auto;display:grid;gap:48px}
+section{min-width:0;display:grid;gap:16px;scroll-margin-top:12px}
+.prose{max-width:72ch;margin:0}
+/* hero */
+.hero{max-width:1180px;margin:0 auto;padding-block:32px 8px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:28px;align-items:center}
+@media (max-width:880px){.hero{grid-template-columns:minmax(0,1fr)}}
+.eyebrow{font-family:var(--f-mono);font-size:.76rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.hero h1{font-family:var(--f-display);font-weight:700;font-size:clamp(2.8rem,7vw,4.6rem);letter-spacing:-.02em;margin:.25rem 0 .5rem}
+.hero h1 span{background:linear-gradient(transparent 62%,var(--accent) 62%,var(--accent) 92%,transparent 92%)}
+.lead{font-size:1.08rem;max-width:56ch;margin:0 0 16px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+@media (max-width:520px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fact{background:var(--panel);padding:11px 13px;min-width:0}
+.fact b{display:block;font-family:var(--f-mono);font-size:1rem;font-weight:700}
+.fact span{font-size:.8rem;color:var(--muted)}
+.hero-shot{border-radius:14px;border:1px solid var(--line);background:var(--shot);width:100%}
+/* nav cards */
+.nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;max-width:1180px;margin:20px auto 8px}
+@media (max-width:980px){.nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.nav a{display:grid;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;color:var(--fg);text-decoration:none}
+.nav a:hover{border-color:var(--accent)}
+.nav b{font-size:1.02rem}
+.nav span{font-size:.84rem;color:var(--muted)}
+.nav i{font-style:normal;font-family:var(--f-mono);font-size:.78rem;color:var(--accent-ink);font-weight:700}
+/* buy */
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel);flex-wrap:wrap}
+.seg button{font:inherit;font-size:.92rem;font-weight:600;border:0;background:transparent;color:var(--fg);padding:9px 14px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--ink-on-accent)}
+.totals{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:baseline}
+.totals b{font-family:var(--f-mono);font-size:1.7rem}
+.grp{display:grid;gap:10px}
+.grp-h{display:flex;justify-content:space-between;gap:12px;align-items:baseline;border-bottom:2px solid var(--fg);padding-bottom:4px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.part{display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;align-items:start}
+.part .th{width:84px;height:66px;background:var(--shot);border-radius:8px;display:grid;place-items:center;overflow:hidden}
+.part .th img{max-height:66px;width:auto}
+.part .nm{font-weight:600;font-size:.94rem;line-height:1.25}
+.part .sku{font-family:var(--f-mono);font-size:.74rem;color:var(--muted)}
+.part .row{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:.82rem;margin-top:4px;align-items:center}
+.part .buy{font-family:var(--f-mono);font-weight:700}
+.part .why{font-size:.78rem;color:var(--muted);margin-top:3px}
+.part.have{opacity:.62}
+.chip{display:inline-block;font-size:.72rem;font-weight:700;padding:2px 7px;border-radius:999px;white-space:nowrap}
+.chip.kit{background:var(--ok-soft);color:var(--ok)}
+.chip.note{background:var(--info-soft);color:var(--info)}
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:760px){.tools{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;min-width:0}
+ul.tight{margin:6px 0 0;padding-left:1.2em;display:grid;gap:4px}
+/* steps */
+.progress{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:8px;display:flex;gap:14px;align-items:center}
+.progress .pbar{flex:1;height:10px;border-radius:6px;background:var(--panel);border:1px solid var(--line);overflow:hidden}
+.progress .pbar i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
+.progress b{font-family:var(--f-mono);min-width:4.2em}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.steplist{display:flex;flex-wrap:wrap;gap:6px}
+.steplist a{font-family:var(--f-mono);font-size:.8rem;text-decoration:none;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:4px 8px}
+.steplist a.done{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;scroll-margin-top:56px}
+.step-h{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)}
+.step-n{font-family:var(--f-display);font-weight:700;font-size:2rem;line-height:1;background:var(--accent);color:var(--ink-on-accent);border-radius:10px;padding:8px 12px;min-width:2.2em;text-align:center}
+.step-meta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.85rem;color:var(--muted)}
+.step-meta .pct{font-family:var(--f-mono);font-weight:700;color:var(--fg)}
+.done-box{display:inline-flex;gap:6px;align-items:center;font-weight:600;cursor:pointer;white-space:nowrap}
+.done-box input{width:20px;height:20px;accent-color:var(--ok)}
+@media (max-width:620px){.step-h{grid-template-columns:auto minmax(0,1fr)}.done-box{grid-column:1/-1}}
+.need{display:flex;flex-wrap:wrap;gap:8px;padding:12px 18px;background:var(--panel-2);border-bottom:1px solid var(--line);align-items:stretch}
+.need h4{width:100%}
+.nd{display:grid;grid-template-rows:64px auto;gap:4px;width:118px;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:6px;position:relative}
+.nd .th{background:var(--shot);border-radius:6px;display:grid;place-items:center;overflow:hidden}
+.nd img{max-height:64px;width:auto}
+.nd .q{position:absolute;top:4px;left:4px;background:var(--accent);color:var(--ink-on-accent);font:700 .78rem/1 var(--f-mono);border-radius:6px;padding:4px 5px}
+.nd span{font-size:.74rem;line-height:1.2}
+.shots{display:grid;grid-template-columns:minmax(0,1fr);gap:0;background:var(--shot)}
+.shots.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media (max-width:760px){.shots.two{grid-template-columns:minmax(0,1fr)}}
+.shots img{display:block;width:100%;background:var(--shot)}
+.step-b{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;padding:16px 18px}
+@media (max-width:860px){.step-b{grid-template-columns:minmax(0,1fr)}}
+.do{margin:6px 0 0;padding-left:1.5em;display:grid;gap:9px}
+.do li::marker{font-family:var(--f-mono);font-weight:700}
+.check{background:var(--ok-soft);border-radius:9px;padding:10px 14px;font-size:.93rem}
+.check b{color:var(--ok)} .check ul{margin:4px 0 0;padding-left:1.15em}
+.warn{background:var(--warn-soft);border-radius:9px;padding:10px 14px;font-size:.93rem;margin-top:10px}
+.warn b{color:var(--accent-ink)}
+.src{font-size:.82rem;color:var(--muted);margin-top:10px}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);background:var(--panel-2);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right;white-space:nowrap}
+.drill{padding:0 18px 16px;display:grid;gap:12px}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media (max-width:760px){.duo{grid-template-columns:minmax(0,1fr)}}
+.duo img{background:#fff;border:1px solid var(--line);border-radius:8px;width:100%}
+.drill2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media (max-width:760px){.drill2{grid-template-columns:minmax(0,1fr)}}
+.drill2 h4{margin:0 0 6px}
+.drill2 .tpl{display:block;width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:8px;margin-top:8px}
+.chipok{display:inline-block;font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--ok-soft);color:var(--ok)}
+/* viewer */
+.viewer{position:relative;background:#ffffff;border:1px solid var(--line);border-radius:14px;overflow:hidden;aspect-ratio:4/3;max-width:100%}
+@media (min-width:900px){.viewer{aspect-ratio:16/9}}
+.viewer canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.viewer .fallback{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.viewer .loading{position:absolute;left:12px;bottom:12px;font-size:.82rem;color:#3b4350;background:#fff;border:1px solid #d4dae1;padding:3px 9px;border-radius:7px}
+.vbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.btn{font:inherit;font-size:.86rem;border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:8px;padding:6px 12px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--ink-on-accent)}
+.dl{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.dl a{text-decoration:none;display:inline-flex;align-items:center;min-height:40px}
+.dl .dl-main{background:var(--accent);border-color:var(--accent);color:var(--ink-on-accent);font-weight:600}
+.vstep{display:grid;gap:4px}
+.vstep input{width:100%;accent-color:var(--accent)}
+/* wiring & misc */
+.svgwrap{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+.svgwrap svg{display:block;min-width:760px;width:100%;height:auto}
+.wb{fill:var(--panel-2);stroke:var(--line);stroke-width:1.5}
+.wt{fill:var(--fg);font-family:var(--f-body);font-size:13px}
+.ws{fill:var(--muted);font-family:var(--f-mono);font-size:11px}
+.wp{stroke:#d32f2f;stroke-width:3;fill:none}
+.wn{stroke:var(--fg);stroke-width:2;fill:none}
+.wd{stroke:var(--info);stroke-width:2;fill:none}
+.wy{stroke:var(--accent);stroke-width:2.5;fill:none}
+pre{margin:0;background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:14px;overflow:auto;max-height:520px;font-size:.78rem;line-height:1.45}
+pre code{background:none;border:0;padding:0;white-space:pre;font-size:inherit}
+.cl{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.cl label{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:start;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;cursor:pointer}
+.cl input{width:18px;height:18px;margin-top:2px;accent-color:var(--ok)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media (max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.dims{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:760px){.dims{grid-template-columns:minmax(0,1fr)}}
+.dims figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.dims img{display:block;width:100%;background:var(--shot)}
+.dims figcaption{padding:8px 12px;font-size:.86rem}
+footer{max-width:1180px;margin:40px auto 0;font-size:.84rem;color:var(--muted)}
+</style>
+
+<header class="hero">
+  <div>
+    <div class="eyebrow">FIRST Tech Challenge · BIOBUZZ 2026–27</div>
+    <h1><span>ШМЕЛЬ</span></h1>
+    <p class="lead">Робот для улья HIVE и инструкция по сборке за 22 шага, от 0 до 100%. Собран из официальных 3D-моделей деталей goBILDA и REV. У каждого шага есть картинка деталей с количеством и разнесённый вид. Габариты и комплектация проверены по правилам.</p>
+    <div class="facts">
+      <div class="fact"><b>{{W}} × {{L}} × {{H}} мм</b><span>{{W_IN}} × {{L_IN}} × {{H_IN}}″ — лимит 18″</span></div>
+      <div class="fact"><b>7 / 8 моторов</b><span>1 / 8 серв (R503)</span></div>
+      <div class="fact"><b>4 POLLEN</b><span>вмещает ровно столько (G407)</span></div>
+      <div class="fact"><b>${{TOTAL_A}}</b><span>всё с нуля, с пультом</span></div>
+      <div class="fact"><b>${{TOTAL_B}}</b><span>докупить к набору goBILDA</span></div>
+      <div class="fact"><b>≈{{HOURS}} ч</b><span>сборка + ≈6 ч печати</span></div>
+    </div>
+    <div class="dl">
+      <a class="btn dl-main" href="SHMEL_Instruction_RU.pdf" download>Скачать инструкцию PDF (A4)</a>
+      <a class="btn" href="SHMEL_Drill_Templates_A4.pdf" download>Шаблоны сверловки 1:1</a>
+      <a class="btn" href="SHMEL_Shopping_List.xlsx" download>Список покупок Excel</a>
+    </div>
+  </div>
+  <img class="hero-shot" src="img/hero_iso.jpg" alt="Робот ШМЕЛЬ в сборе: шасси Strafer, решётчатые стенки, флайвил, электроника REV" width="1400" height="1000">
+</header>
+
+<nav class="nav" aria-label="Разделы">
+  <a href="#buy"><i>1</i><b>Что купить</b><span>список деталей с картинками и ценами</span></a>
+  <a href="#build"><i>2</i><b>Инструкция</b><span>22 шага, от 0 до 100%</span></a>
+  <a href="#model"><i>3</i><b>3D-модель</b><span>покрутить, разобрать по шагам</span></a>
+  <a href="#wiring"><i>4</i><b>Проводка и код</b><span>порты, схема, TeleOp</span></a>
+  <a href="#rules"><i>5</i><b>Правила</b><span>проверка и чек-лист инспекции</span></a>
+</nav>
+
+<div class="wrap">
+<section id="buy" aria-label="Что купить">
+  <h2>Что купить</h2>
+  <p class="prose">Количество посчитано прямо по 3D-модели. Если у команды есть набор <b>goBILDA FTC Starter Kit 2026–27</b> (3200-4008-2627), включите второй вариант: детали из набора отмечены зелёным, к покупке остаётся только недостающее.</p>
+  <div class="seg" role="group" aria-label="Вариант покупки">
+    <button type="button" data-sc="A" aria-pressed="true">Всё с нуля</button>
+    <button type="button" data-sc="B" aria-pressed="false">Есть набор FTC Starter Kit</button>
+  </div>
+  {{BUY_A}}
+  {{BUY_B}}
+  <div class="tools">
+    <div class="card"><h3>Напечатать на 3D-принтере</h3><p class="muted" style="margin:4px 0 0;font-size:.9rem">PETG или ABS, 4 стенки, заполнение 40%. STL — в папке <code>cad/out/stl/</code>.</p>{{PRINTED}}</div>
+    <div class="card"><h3>Инструменты</h3><ul class="tight">
+      <li>Шестигранники 2,5 и 3 мм (есть в наборах goBILDA), ключ или торцевая головка 7 мм</li>
+      <li>Дрель, ступенчатое сверло 4–20 мм (или 14 мм), кернер, зенковка</li>
+      <li>Нож для пластика, лобзик, напильник, наждачная бумага</li>
+      <li>Строительный фен — по желанию, для изгиба капота</li>
+      <li>Штангенциркуль, линейка, угольник, маркер</li>
+      <li>3D-принтер, защитные очки</li></ul></div>
+  </div>
+</section>
+
+<section id="build" aria-label="Инструкция по сборке">
+  <h2>Инструкция: от 0 до 100%</h2>
+  <p class="prose">На каждом шаге сначала разложите детали из блока «Понадобится». Затем повторите сборку по разнесённому виду: синие пунктирные стрелки показывают, куда ставить деталь. После шага пройдите «Проверку» и поставьте галочку «готово» — прогресс сохранится в этом браузере.</p>
+  <div class="progress"><b id="pctAll">0%</b><div class="pbar"><i id="pbarAll"></i></div><span class="muted" id="stepsDone">0 / 22</span></div>
+  <nav class="steplist" aria-label="Шаги">{{STEPLIST}}</nav>
+  {{STEPS}}
+</section>
+
+<section id="model" aria-label="3D-модель">
+  <h2>3D-модель</h2>
+  <p class="prose muted">Мышь или палец — повернуть, колесо или щипок — масштаб. Ползунок показывает робота на любом шаге, кнопка «Разнести» раздвигает детали текущего шага, как на картинках инструкции.</p>
+  <div class="viewer" id="viewerBox">
+    <img class="fallback" id="fallback" src="img/hero_iso.jpg" alt="Робот ШМЕЛЬ" width="1400" height="1000">
+    <canvas id="cv" aria-label="Интерактивная 3D-модель"></canvas>
+    <div class="loading" id="loading">Загрузка модели (≈10 МБ)…</div>
+  </div>
+  <div class="vbar" role="group" aria-label="Вид">
+    <button class="btn" data-view="iso" aria-pressed="true" type="button">Изометрия</button>
+    <button class="btn" data-view="side" type="button">Сбоку</button>
+    <button class="btn" data-view="top" type="button">Сверху</button>
+    <button class="btn" data-view="front" type="button">Спереди</button>
+    <button class="btn" data-view="rear" type="button">Сзади</button>
+    <button class="btn" id="tExplode" aria-pressed="false" type="button">Разнести шаг</button>
+    <button class="btn" id="tPlates" aria-pressed="false" type="button">Скрыть стенки</button>
+  </div>
+  <div class="vstep"><input type="range" id="stepRange" min="1" max="22" value="22" aria-label="Шаг сборки"><output id="stepOut" for="stepRange"><b>Шаг 22 из 22</b> — готовый робот</output></div>
+  <div class="dims">
+    <figure><img src="img/view_side.jpg" alt="Вид сбоку" loading="lazy" width="1400" height="1000"><figcaption>Сбоку: длина <b class="num">{{L}} мм</b>, высота <b class="num">{{H}} мм</b></figcaption></figure>
+    <figure><img src="img/view_top.jpg" alt="Вид сверху" loading="lazy" width="1400" height="1000"><figcaption>Сверху: ширина <b class="num">{{W}} мм</b></figcaption></figure>
+    <figure><img src="img/hero_cut.jpg" alt="Разрез по центру" loading="lazy" width="1400" height="1000"><figcaption>Разрез: путь мяча от интейка к флайвилу</figcaption></figure>
+  </div>
+</section>
+
+<section id="how" aria-label="Как он играет">
+  <h2>Как он играет</h2>
+  <div class="grid2">
+    <div class="card"><p class="prose" style="margin:0">Главные очки BIOBUZZ — <b>TIP улья, 20 очков</b> за мяч, заброшенный в поднятую ячейку HIVE. ШМЕЛЬ собирает до 4 POLLEN и выстреливает их по одному назад-вверх под {{EXIT}}°.</p>
+      <ol class="do">
+        <li><b>Интейк FR</b> — 6 мягких роликов Gecko Ø72 затягивают мяч с пола.</li>
+        <li><b>Рампа {{SLOPE}}°</b> с воронкой собирает мячи в одну линию.</li>
+        <li><b>Конвейер R1–R3</b> — ролики Gecko Ø48 на ремнях GT2, зоны захвата перекрываются.</li>
+        <li><b>Шлюз</b> — палец на серве держит мяч №1. Одно нажатие — один мяч.</li>
+        <li><b>Флайвил</b> — Gecko Ø96 и стальные маховики на моторе 6000 об/мин, капот R109.</li>
+        <li><b>Limelight 3A</b> наводит робота по AprilTag ячеек (ID 30–45).</li>
+      </ol></div>
+    <div class="card"><h3>Почему 4 мяча</h3><p class="prose" style="margin:6px 0 0">После 4-го мяча на рампе остаётся {{FREE}} мм, а мячу нужно 71. Пятому некуда встать — лимит G407 соблюдается конструкцией. NECTAR (91 мм) робот не стреляет, а реверсом интейка выталкивает в GARDEN. PARK и LEAVE дают ещё 5 + 3 очка.</p></div>
+  </div>
+</section>
+
+<section id="wiring" aria-label="Проводка">
+  <h2>Проводка и порты</h2>
+  {{WIRING}}
+</section>
+
+<section id="code" aria-label="Программа">
+  <h2>Программа</h2>
+  {{CODE_BLOCK}}
+</section>
+
+<section id="rules" aria-label="Правила">
+  <h2>Соответствие правилам</h2>
+  <p class="prose">Проверено скриптами на самой модели: габариты по официальной геометрии всех деталей, моторы и сервы, разрешённые артикулы, таблички. Источник — <a href="https://ftc-resources.firstinspires.org/ftc/game/cm-html" target="_blank" rel="noopener">2026–27 Competition Manual (BIOBUZZ)</a>, раздел 12.</p>
+  <div class="tbl"><table><thead><tr><th>Правило</th><th>Что проверяем</th><th class="num">У нас</th><th class="num">Лимит</th><th>Итог</th></tr></thead><tbody>{{RULES}}</tbody></table></div>
+  <h3 id="inspect">Чек-лист перед инспекцией</h3>
+  {{CHECKLIST}}
+</section>
+
+<section id="files" aria-label="Файлы">
+  <h2>Файлы проекта</h2>
+  <p class="prose">Ветка <code>ccr-387867da-2qvthh</code>, папка <code>ftc/shmel/</code>. PDF-версия этой инструкции для печати — <code>ftc/shmel/SHMEL_Instruction_RU.pdf</code>, список покупок для Excel — <code>SHMEL_Shopping_List.xlsx</code>.</p>
+  {{FILES}}
+</section>
+</div>
+
+<footer>Источники: <a href="https://ftc-resources.firstinspires.org/ftc/game/cm-html" target="_blank" rel="noopener">FTC 2026–27 Competition Manual</a> · <a href="https://www.gobilda.com/strafer-chassis-kit-104mm-gripforce-mecanum-wheels/" target="_blank" rel="noopener">goBILDA Strafer 3209-0001-0007</a> · <a href="https://www.gobilda.com/ftc-starter-kit-2026-2027-season/" target="_blank" rel="noopener">goBILDA FTC Starter Kit 2026–27</a> · <a href="https://www.revrobotics.com/rev-31-1595/" target="_blank" rel="noopener">REV Control Hub</a>. 3D-модели деталей — официальные STEP-файлы goBILDA и REV. Правила обновляются Team Updates — сверяйтесь перед инспекцией.</footer>
+
+<script>
+(function(){
+  // варианты покупки
+  var segs=document.querySelectorAll('[data-sc]');
+  segs.forEach(function(b){b.addEventListener('click',function(){
+    segs.forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});
+    document.getElementById('buyA').hidden=b.dataset.sc!=='A'; document.getElementById('buyB').hidden=b.dataset.sc!=='B';
+  })});
+  document.querySelectorAll('[data-copy]').forEach(function(btn){btn.addEventListener('click',function(){
+    var el=document.getElementById(btn.dataset.copy), t=el.textContent;
+    var ok=function(){var o=btn.textContent;btn.textContent='Скопировано';setTimeout(function(){btn.textContent=o},1500)};
+    var fb=function(){var r=document.createRange();r.selectNodeContents(el);var s=getSelection();s.removeAllRanges();s.addRange(r);btn.textContent='Выделено — Ctrl+C'};
+    try{navigator.clipboard.writeText(t).then(ok,fb)}catch(e){fb()}
+  })});
+  // прогресс сборки
+  var KEY='shmel.v2.done', done={};
+  try{done=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){done={}}
+  function refresh(){
+    var pct=0,n=0;
+    document.querySelectorAll('.step').forEach(function(s){var k=s.dataset.step;if(done[k]){pct+=+s.dataset.w;n++}
+      var a=document.querySelector('[data-goto="'+k+'"]'); if(a) a.classList.toggle('done',!!done[k]);});
+    pct=Math.min(100,Math.round(pct));
+    document.getElementById('pctAll').textContent=pct+'%'; document.getElementById('pbarAll').style.width=pct+'%';
+    document.getElementById('stepsDone').textContent=n+' / 22';
+  }
+  document.querySelectorAll('[data-done]').forEach(function(cb){var k=cb.dataset.done;cb.checked=!!done[k];
+    cb.addEventListener('change',function(){done[k]=cb.checked;try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){};refresh()})});
+  refresh();
+  var IK='shmel.v2.inspect', ins={}; try{ins=JSON.parse(localStorage.getItem(IK)||'{}')||{}}catch(e){ins={}}
+  document.querySelectorAll('.cl input').forEach(function(cb){cb.checked=!!ins[cb.id];cb.addEventListener('change',function(){ins[cb.id]=cb.checked;try{localStorage.setItem(IK,JSON.stringify(ins))}catch(e){}})});
+})();
+</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+const TITLES={{STEP_TITLES}};
+const box=document.getElementById('viewerBox'), cv=document.getElementById('cv'), loading=document.getElementById('loading');
+const range=document.getElementById('stepRange'), out=document.getElementById('stepOut');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let renderer; try{renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true})}catch(e){loading.textContent='3D недоступно в этом браузере — показана картинка';throw e}
+renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.setClearColor(0xffffff);
+const scene=new THREE.Scene();
+scene.environment=new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(renderer),0.04).texture;
+const sun=new THREE.DirectionalLight(0xffffff,1.6); sun.position.set(-300,900,500); scene.add(sun);
+scene.add(new THREE.HemisphereLight(0xffffff,0xb8c0cc,0.5));
+const cam=new THREE.PerspectiveCamera(30,1,1,20000);
+const ctl=new OrbitControls(cam,cv); ctl.enableDamping=!reduce;
+let inst=[], center=new THREE.Vector3(0,150,0), radius=600, step=22, exploded=false, noPlates=false, info={};
+const ghost=new THREE.Color(0xdfe3e8);
+function size(){const r=box.getBoundingClientRect();renderer.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.updateProjectionMatrix();draw()}
+new ResizeObserver(size).observe(box);
+const VIEWS={iso:[1,0.7,-1.1],side:[1,0.02,0],top:[0,1,0.001],front:[0,0.15,-1],rear:[0,0.2,1]};
+function fitDist(){const vf=THREE.MathUtils.degToRad(cam.fov)/2, hf=Math.atan(Math.tan(vf)*cam.aspect);return radius*0.95/Math.sin(Math.min(vf,hf))}
+function setView(v){const d=new THREE.Vector3(...VIEWS[v]).normalize();cam.position.copy(center.clone().add(d.multiplyScalar(fitDist())));ctl.target.copy(center);ctl.update();draw()}
+function apply(){
+  for(const o of inst){
+    const u=o.userData.inst, plate=/^side_plate/.test(u.name);
+    o.visible=u.step<=step && !(noPlates&&plate);
+    o.position.copy(o.userData.p0);
+    const cur=u.step===step && step<22;
+    if(cur && exploded && info[u.name]){const e=info[u.name];o.position.add(new THREE.Vector3(e[0],e[1],e[2]))}
+    o.traverse(c=>{if(!c.isMesh)return; const m=c.material; m.color.copy(c.userData.c0);
+      m.emissive.setHex(0x000000); m.emissiveIntensity=0;
+      if(step<22 && u.step<step) m.color.lerp(ghost,0.35);
+      if(cur){m.emissive.setHex(0x1f63e0); m.emissiveIntensity=0.25}});
+  }
+  out.innerHTML= step>=22?'<b>Шаг 22 из 22</b> — готовый робот':`<b>Шаг ${step} из 22</b> — ${TITLES[step]||''}`;
+  draw();
+}
+let raf=0; function draw(){if(raf)return; raf=requestAnimationFrame(()=>{raf=0;renderer.render(scene,cam)})}
+ctl.addEventListener('change',draw);
+(function loop(){if(ctl.enableDamping)ctl.update(); requestAnimationFrame(loop)})();
+const fail=()=>{loading.textContent='Не удалось загрузить модель — показана картинка'};
+Promise.all([fetch('shmel_web_glb.txt').then(r=>{if(!r.ok)throw 0;return r.text()}), fetch('instructions.json').then(r=>r.json())]).then(([t,data])=>{
+  for(const it of data.instances) info[it.name]=it.explode;
+  const s=atob(t.trim()); const u=new Uint8Array(s.length); for(let i=0;i<s.length;i++) u[i]=s.charCodeAt(i);
+  const L=new GLTFLoader(); L.setMeshoptDecoder(MeshoptDecoder);
+  L.parse(u.buffer,'',g=>{
+    scene.add(g.scene);
+    g.scene.traverse(o=>{const m=/^S(\d\d)\|([^|]+)\|/.exec(o.name||''); if(m&&!o.userData.inst){o.userData.inst={step:+m[1],name:m[2]};o.userData.p0=o.position.clone();inst.push(o);
+      o.traverse(c=>{if(c.isMesh){c.material=c.material.clone();c.material.side=THREE.DoubleSide;if(c.material.opacity<0.99){c.material.transparent=true;c.material.depthWrite=false}c.userData.c0=c.material.color.clone()}})}});
+    for(const o of inst) if(o.userData.inst.step>=99) o.visible=false;
+    scene.updateMatrixWorld(true);
+    const b=new THREE.Box3(); for(const o of inst) if(o.userData.inst.step<99) b.expandByObject(o);
+    b.getCenter(center); radius=b.getSize(new THREE.Vector3()).length()/2;
+    document.getElementById('fallback').hidden=true; loading.hidden=true; size(); setView('iso'); apply();
+  },fail);
+}).catch(fail);
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-view]').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');setView(b.dataset.view)}));
+function toggle(id,fn){const b=document.getElementById(id);b.addEventListener('click',()=>{const v=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(v));fn(v);apply()})}
+toggle('tExplode',v=>exploded=v); toggle('tPlates',v=>noPlates=v);
+range.addEventListener('input',()=>{step=+range.value;apply()});
+document.querySelectorAll('[data-show3d]').forEach(b=>b.addEventListener('click',()=>{step=+b.dataset.show3d;range.value=step;exploded=true;document.getElementById('tExplode').setAttribute('aria-pressed','true');apply();document.getElementById('model').scrollIntoView({behavior:reduce?'auto':'smooth'})}));
+</script>

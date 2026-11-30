@@ -1,0 +1,239 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>render2</title>
+<style>
+html,body{margin:0;overflow:hidden;background:transparent}
+#wrap{position:relative}
+canvas{display:block}
+#ov{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+#labs{position:absolute;left:0;top:0}
+.lab{position:absolute;display:flex;align-items:center;gap:7px;background:#fff;border:1.6px solid #22262c;border-radius:9px;
+  padding:5px 10px 5px 6px;font:500 15px/1.15 "IBM Plex Sans","Segoe UI",Arial,sans-serif;color:#15181c;white-space:nowrap;
+  box-shadow:0 2px 6px rgba(20,24,30,.14)}
+.lab .q{background:#f2b705;color:#1b1500;font:700 14px/1 "JetBrains Mono",Consolas,monospace;border-radius:6px;padding:4px 6px}
+.lab .t{display:flex;flex-direction:column}
+.lab small{font:500 11.5px/1.2 "JetBrains Mono",Consolas,monospace;color:#5a6470}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@500;600&family=JetBrains+Mono:wght@500;700&display=swap">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head><body><div id="wrap"><canvas id="c"></canvas><svg id="ov"></svg><div id="labs"></div></div>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+
+const q = new URLSearchParams(location.search);
+const W = +(q.get('w') || 1400), H = +(q.get('h') || 1000);
+const STEP = +(q.get('step') || 99), MODE = q.get('mode') || 'build';
+const SOLO = q.get('solo'), HIDE = q.get('hide') ? new RegExp(q.get('hide')) : null;
+const CLIP = q.get('clip') !== null ? +q.get('clip') : null;
+const EXPL = q.get('explode') !== null ? +q.get('explode') : 1.0;
+const LABELS = q.get('labels') !== '0', EDGES = q.get('edges') !== '0', GROUND = q.get('ground') !== '0' && !SOLO;
+const BG = q.get('bg') || '#ffffff';
+const AZ = +(q.get('az') ?? 35), EL = +(q.get('el') ?? 28), ZOOM = +(q.get('zoom') || 1), FOV = +(q.get('fov') || 26);
+const TGT = q.get('target') ? q.get('target').split(',').map(Number) : null;   // CAD-точка
+const PR = +(q.get('pr') || 2);
+const ONLYSTEP = q.get('only') === '1';   // показывать только детали текущего шага
+
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({canvas, antialias: true, alpha: BG === 'transparent', preserveDrawingBuffer: true});
+renderer.setPixelRatio(PR); renderer.setSize(W, H);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = GROUND; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.localClippingEnabled = true;
+if (BG === 'transparent') renderer.setClearColor(0x000000, 0); else renderer.setClearColor(BG, 1);
+document.getElementById('ov').setAttribute('width', W); document.getElementById('ov').setAttribute('height', H);
+
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
+scene.add(new THREE.HemisphereLight(0xffffff, 0xb8c0cc, 0.55));
+const key = new THREE.DirectionalLight(0xffffff, 1.9); scene.add(key); scene.add(key.target);
+const fill = new THREE.DirectionalLight(0xffffff, 0.45); scene.add(fill);
+
+const g = v => new THREE.Vector3(v[0], v[2], -v[1]);     // CAD (Z-вверх) -> glTF (Y-вверх)
+const [data, names] = await Promise.all([
+  fetch(q.get('data') || 'out/instructions.json').then(r => r.json()),
+  fetch(q.get('names') || 'data/part_names.json').then(r => r.json())]);
+const info = {}; for (const it of data.instances) info[it.name] = it;
+
+const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
+const gltf = await loader.loadAsync(q.get('glb') || 'out/shmel_hq.glb');
+const root = gltf.scene; scene.add(root);
+root.updateMatrixWorld(true);
+const inst = [];
+root.traverse(o => {
+  const m = /^S(\d\d)\|([^|]+)\|(.*)$/.exec(o.name || '');
+  if (m && !o.userData.inst) {
+    o.userData.inst = {step: +m[1], name: m[2], sku: m[3]};
+    inst.push(o);
+  }
+});
+const clip = CLIP !== null ? [new THREE.Plane(new THREE.Vector3(-1, 0, 0), CLIP)] : null;
+const ghostColor = new THREE.Color(0xdfe3e8);
+for (const o of inst) {
+  const u = o.userData.inst;
+  let vis = u.step <= STEP && u.step < 99;
+  if (ONLYSTEP) vis = u.step === STEP;
+  if (SOLO) vis = new RegExp(SOLO).test(u.name);
+  if (HIDE && HIDE.test(u.name)) vis = false;
+  o.visible = vis;
+  if (!vis) continue;
+  const cur = MODE === 'build' && u.step === STEP && !SOLO;
+  const ex = info[u.name] ? info[u.name].explode : [0, 0, 0];
+  if (cur && EXPL > 0) o.position.add(new THREE.Vector3(ex[0], ex[1], ex[2]).multiplyScalar(EXPL));
+  o.traverse(c => {
+    if (!c.isMesh) return;
+    c.castShadow = true; c.receiveShadow = true;
+    const mt = c.material.clone(); c.material = mt;
+    if (mt.transparent || mt.opacity < 0.99) { mt.transparent = true; mt.depthWrite = false; mt.opacity = Math.max(mt.opacity, 0.42); c.castShadow = false; }
+    mt.side = THREE.DoubleSide; mt.envMapIntensity = 1.0;
+    if (clip) mt.clippingPlanes = clip;
+    if (MODE === 'build' && !SOLO && u.step < STEP) { mt.color.lerp(ghostColor, 0.3); mt.metalness *= 0.6; mt.roughness = Math.min(1, mt.roughness + 0.12); }
+  });
+}
+
+// направляющие пунктиры (рисуются в SVG поверх кадра)
+const guides = new THREE.Group(); root.add(guides);
+const segs = [];
+if (MODE === 'build' && !SOLO && EXPL > 0) {
+  for (const o of inst) {
+    const u = o.userData.inst; if (!o.visible || u.step !== STEP) continue;
+    const it = info[u.name]; if (!it) continue;
+    const e = new THREE.Vector3(...it.explode).multiplyScalar(EXPL); if (e.length() < 1) continue;
+    const c1 = new THREE.Vector3(...it.center), c0 = c1.clone().add(e);
+    segs.push([c0.toArray(), c1.toArray()]);
+    const pts = new THREE.BufferGeometry().setFromPoints([c0, c1]);
+    guides.add(new THREE.Line(pts, new THREE.LineBasicMaterial({visible: false})));
+  }
+}
+
+// кадрирование
+root.updateMatrixWorld(true);
+const box = new THREE.Box3();
+for (const o of inst) if (o.visible) box.expandByObject(o);
+if (guides.children.length) box.expandByObject(guides);
+const sph = box.getBoundingSphere(new THREE.Sphere());
+let target = sph.center.clone();
+if (TGT) target = g(TGT);
+const cam = new THREE.PerspectiveCamera(FOV, W / H, 1, 20000);
+const az = THREE.MathUtils.degToRad(AZ), el = THREE.MathUtils.degToRad(EL);
+// азимут: 0 — смотрим с +X (справа), 90 — с +Y (спереди); в glTF: CAD +Y = -Z
+const dirCad = new THREE.Vector3(Math.cos(el) * Math.cos(az), Math.cos(el) * Math.sin(az), Math.sin(el));
+const dir = g([dirCad.x, dirCad.y, dirCad.z]).normalize();
+const fitR = (TGT ? sph.radius * 0.8 : sph.radius);
+const dist = fitR / Math.sin(THREE.MathUtils.degToRad(FOV / 2) * Math.min(1, W / H)) / ZOOM * 1.02;
+cam.position.copy(target.clone().add(dir.multiplyScalar(dist)));
+cam.up.set(0, 1, 0); cam.lookAt(target); cam.updateMatrixWorld(true);
+
+key.position.copy(target.clone().add(new THREE.Vector3(-0.35, 1.0, 0.55).normalize().multiplyScalar(sph.radius * 4)));
+key.target.position.copy(target);
+fill.position.copy(target.clone().add(new THREE.Vector3(0.8, 0.4, -0.6).multiplyScalar(sph.radius * 4)));
+if (GROUND) {
+  key.castShadow = true; key.shadow.mapSize.set(4096, 4096); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.6;
+  const sc = key.shadow.camera; const r = sph.radius * 1.4;
+  sc.left = -r; sc.right = r; sc.top = r; sc.bottom = -r; sc.near = 1; sc.far = sph.radius * 10; sc.updateProjectionMatrix();
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(6000, 6000), new THREE.ShadowMaterial({opacity: 0.16}));
+  ground.rotation.x = -Math.PI / 2; ground.position.y = 0; ground.receiveShadow = true; scene.add(ground);
+}
+
+// проход нормалей/глубины для контуров
+const rt = new THREE.WebGLRenderTarget(W * PR, H * PR, {depthTexture: new THREE.DepthTexture(W * PR, H * PR)});
+const nmat = new THREE.MeshNormalMaterial({side: THREE.DoubleSide});
+if (clip) nmat.clippingPlanes = clip;
+const quadScene = new THREE.Scene(), quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+const edgeMat = new THREE.ShaderMaterial({
+  transparent: true, depthTest: false, depthWrite: false,
+  uniforms: {tN: {value: rt.texture}, tD: {value: rt.depthTexture}, px: {value: new THREE.Vector2(1 / (W * PR), 1 / (H * PR))},
+             near: {value: cam.near}, far: {value: cam.far}, k: {value: 1.6 * PR / 2}},
+  vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
+  fragmentShader: `uniform sampler2D tN; uniform sampler2D tD; uniform vec2 px; uniform float near; uniform float far; uniform float k; varying vec2 vUv;
+    float lin(float d){ float z = d * 2.0 - 1.0; return (2.0 * near * far) / (far + near - z * (far - near)); }
+    void main(){
+      vec3 n0 = texture2D(tN, vUv).rgb * 2.0 - 1.0; float d0 = texture2D(tD, vUv).r; float l0 = lin(d0);
+      float en = 0.0, ed = 0.0; float bg0 = step(0.9999, d0);
+      for (int i = 0; i < 8; i++) {
+        float a = float(i) * 0.785398;
+        vec2 o = vec2(cos(a), sin(a)) * px * k;
+        vec3 n1 = texture2D(tN, vUv + o).rgb * 2.0 - 1.0; float d1 = texture2D(tD, vUv + o).r; float l1 = lin(d1);
+        float bg1 = step(0.9999, d1);
+        en = max(en, 1.0 - dot(normalize(n0), normalize(n1)));
+        ed = max(ed, abs(l0 - l1) / min(l0, l1));
+        ed = max(ed, abs(bg0 - bg1) * 10.0);
+      }
+      float e = max(smoothstep(0.32, 0.6, en) * (1.0 - bg0), smoothstep(0.012, 0.03, ed));
+      gl_FragColor = vec4(0.07, 0.08, 0.09, e * 0.92);
+    }`
+});
+quadScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), edgeMat));
+
+function render() {
+  if (EDGES) {
+    const vis = []; guides.visible = false;
+    scene.traverse(o => { if (o.isMesh && o.material && o.material.isShadowMaterial) { vis.push(o); o.visible = false; } });
+    scene.overrideMaterial = nmat; renderer.setRenderTarget(rt); renderer.setClearColor(0x8080ff, 1); renderer.clear(); renderer.render(scene, cam);
+    scene.overrideMaterial = null; renderer.setRenderTarget(null);
+    for (const o of vis) o.visible = true; guides.visible = true;
+    if (BG === 'transparent') renderer.setClearColor(0x000000, 0); else renderer.setClearColor(BG, 1);
+  }
+  renderer.render(scene, cam);
+  if (EDGES) { renderer.autoClear = false; renderer.render(quadScene, quadCam); renderer.autoClear = true; }
+}
+render();
+
+// пунктирные направляющие со стрелкой к месту установки
+function project(p) { const v = g(p).clone(); const w = v.project(cam); return [(w.x + 1) / 2 * W, (1 - w.y) / 2 * H]; }
+{
+  const svg = document.getElementById('ov');
+  svg.insertAdjacentHTML('beforeend', '<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f63e0"/></marker></defs>');
+  for (const [a, b] of segs) {
+    const [x0, y0] = project(a), [x1, y1] = project(b);
+    if (Math.hypot(x1 - x0, y1 - y0) < 14) continue;
+    const t = 0.88, xe = x0 + (x1 - x0) * t, ye = y0 + (y1 - y0) * t;
+    svg.insertAdjacentHTML('beforeend', `<line x1="${x0}" y1="${y0}" x2="${xe}" y2="${ye}" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity=".85"/>` +
+      `<line x1="${x0}" y1="${y0}" x2="${xe}" y2="${ye}" stroke="#1f63e0" stroke-width="2.4" stroke-dasharray="7 5" marker-end="url(#ar)"/>`);
+  }
+}
+// выноски
+function project_unused(p) { const v = g(p).clone(); v.applyMatrix4(new THREE.Matrix4()); const w = v.project(cam); return [(w.x + 1) / 2 * W, (1 - w.y) / 2 * H]; }
+if (LABELS && MODE === 'build' && !SOLO) {
+  const groups = new Map();
+  for (const o of inst) {
+    const u = o.userData.inst; if (!o.visible || u.step !== STEP) continue;
+    const it = info[u.name]; if (!it || /_number$/.test(u.name)) continue;
+    const key = u.sku || it.proto;
+    const e = it.explode.map(v => v * EXPL); const c = it.center.map((v, i) => v + e[i]);
+    if (!groups.has(key)) groups.set(key, {n: 0, pts: [], sku: u.sku});
+    const gr = groups.get(key); gr.n++; if (it.label) gr.pts.push(c);
+  }
+  for (const [k, gr] of [...groups]) if (!gr.pts.length) groups.delete(k);
+  const labs = []; const box2 = document.getElementById('labs'); const svg = document.getElementById('ov');
+  for (const [key, gr] of groups) {
+    const mean = gr.pts.reduce((a, p) => a.map((v, i) => v + p[i] / gr.pts.length), [0, 0, 0]);
+    let best = gr.pts[0], bd = 1e18; for (const p of gr.pts) { const d = (p[0]-mean[0])**2 + (p[1]-mean[1])**2 + (p[2]-mean[2])**2; if (d < bd) { bd = d; best = p; } }
+    const [ax, ay] = project(best);
+    const nm = names[gr.sku] || data.titles[key] || key;
+    const el = document.createElement('div'); el.className = 'lab';
+    el.innerHTML = `<span class="q">${gr.n}×</span><span class="t">${nm}<small>${gr.sku && !gr.sku.startsWith('PRINT') ? gr.sku : (gr.sku||'').startsWith('PRINT') ? '3D-печать' : ''}</small></span>`;
+    box2.appendChild(el); labs.push({el, ax, ay, w: el.offsetWidth, h: el.offsetHeight});
+  }
+  const mid = W / 2, L = labs.filter(l => l.ax < mid).sort((a, b) => a.ay - b.ay), Rr = labs.filter(l => l.ax >= mid).sort((a, b) => a.ay - b.ay);
+  function stack(col, left) {
+    let y = 14; const gap = 10;
+    // ставим каждую выноску на уровне её точки, но без наложений
+    for (const l of col) { l.y = Math.max(y, Math.min(H - l.h - 14, l.ay - l.h / 2)); y = l.y + l.h + gap; }
+    for (let i = col.length - 2; i >= 0; i--) if (col[i].y + col[i].h + gap > col[i + 1].y) col[i].y = col[i + 1].y - col[i].h - gap;
+    for (const l of col) {
+      l.x = left ? 16 : W - l.w - 16;
+      l.el.style.left = l.x + 'px'; l.el.style.top = l.y + 'px';
+      const sx = left ? l.x + l.w : l.x, sy = l.y + l.h / 2;
+      svg.insertAdjacentHTML('beforeend', `<line x1="${sx}" y1="${sy}" x2="${l.ax}" y2="${l.ay}" stroke="#22262c" stroke-width="1.6"/>` +
+        `<circle cx="${l.ax}" cy="${l.ay}" r="4.2" fill="#f2b705" stroke="#22262c" stroke-width="1.6"/>`);
+    }
+  }
+  stack(L, true); stack(Rr, false);
+}
+await document.fonts.ready;
+window.__done = true;
+</script></body></html>

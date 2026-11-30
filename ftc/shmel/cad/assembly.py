@@ -86,7 +86,7 @@ M_POLY = mat("polycarb", (0.78, 0.9, 1.0, 0.32), 0.0, 0.06)
 M_PRINT = mat("petg_orange", (0.96, 0.42, 0.07, 1), 0.0, 0.55)
 M_BELT = mat("belt", (0.06, 0.06, 0.065, 1), 0.0, 0.8)
 M_STEEL = mat("steel", (0.72, 0.74, 0.77, 1), 0.9, 0.28)
-M_RED = mat("sign_red", (0.82, 0.08, 0.1, 1), 0.0, 0.5)
+M_RED = mat("sign_red", (0.72, 0.03, 0.05, 1), 0.0, 0.55)
 M_BLUE = mat("sign_blue", (0.08, 0.26, 0.82, 1), 0.0, 0.5)
 M_WHITE = mat("sign_white", (0.97, 0.97, 0.97, 1), 0.0, 0.5)
 M_POLLEN = mat("pollen", (1.0, 0.84, 0.05, 1), 0.0, 0.45)
@@ -763,27 +763,47 @@ def ll_mount():
     return m
 
 
+SIGN_L, SIGN_H, SIGN_T = 230.0, 66.0, 3.0      # табличка: R402 ≥ 165,1 × 63,5 мм
+SIGN_DIGIT_H = 48.0                            # R403: 57 ± 12,7 мм (2,25″ ± 0,5″)
+SIGN_Y = (-40.0, 176.0)                        # стойки в отверстиях сетки: столбцы 22 и 49
+SIGN_Z = 272.0                                 # ряд 25
+
+
+def sign_digits(font):
+    """Цифры номера высотой SIGN_DIGIT_H (по факту, а не по кеглю шрифта)."""
+    probe = cq.Workplane("YZ").text(R.TEAM_NUMBER, 50, 1.0, fontPath=font, halign="center", valign="center")
+    h = probe.val().BoundingBox().zlen
+    return cq.Workplane("YZ").text(R.TEAM_NUMBER, 50 * SIGN_DIGIT_H / h, 1.0, fontPath=font, halign="center",
+                                   valign="center")
+
+
 def build_signs_balls():
     xL, xR = -XO, XO
     font = R.FONT
-    for side, sx, y0 in (("L", -1, 5.0), ("R", 1, 47.0)):
+    ya, yb = SIGN_Y
+    yc = (ya + yb) / 2
+    y0 = ya - (SIGN_L - (yb - ya)) / 2
+    for side, sx in (("L", -1), ("R", 1)):
         x0 = xR + 24.6 if sx > 0 else xL - 27.6
-        plate = cq.Workplane("XY").box(3, 165, 64, centered=False).translate((x0, y0, 238))
+        plate = cq.Workplane("XY").box(SIGN_T, SIGN_L, SIGN_H, centered=False).translate((x0, y0, SIGN_Z - SIGN_H / 2))
+        for yy in SIGN_Y:
+            plate = plate.cut(cq.Workplane("YZ").center(yy, SIGN_Z).circle(2.15).extrude(20, both=True)
+                              .translate((x0 + SIGN_T / 2, 0, 0)))
         pp = cq_proto(f"sign_{side}", plate, M_RED, "PRINT-SIGN", "Табличка номера (печать)")
         place(pp, np.eye(4), f"sign_{side}", 23, (sx * 50, 0, 0))
         try:
-            txt = cq.Workplane("YZ").text(R.TEAM_NUMBER, 54, 1.0, fontPath=font, halign="center", valign="center")
+            txt = sign_digits(font)
             if sx < 0:
                 txt = txt.rotate((0, 0, 0), (0, 0, 1), 180)
-            txt = txt.translate(((x0 + 3) if sx > 0 else x0, y0 + 82.5, 270))
+            txt = txt.translate(((x0 + SIGN_T) if sx > 0 else x0, yc, SIGN_Z))
             tp = cq_proto(f"sign_{side}_num", txt, M_WHITE, None, "Цифры номера")
             place(tp, np.eye(4), f"sign_{side}_number", 23, (sx * 50, 0, 0), sku="PRINT-SIGN", label=False)
         except Exception as e:
             print("text skipped", e)
         so = vendor_proto("v_1501", "1501-0006-0240")
-        for k, yy in enumerate((y0 + 10, y0 + 155)):
+        for k, yy in enumerate(SIGN_Y):
             xs = (xR + 12.3) if sx > 0 else (xL - 12.3)
-            place(so, axis_place("1501-0006-0240", xs, yy, 270), f"sign_{side}_standoff{k}", 23, (sx * 30, 0, 0),
+            place(so, axis_place("1501-0006-0240", xs, yy, SIGN_Z), f"sign_{side}_standoff{k}", 23, (sx * 30, 0, 0),
                   sku="1501-0006-0240")
     f_reach, s_ball1, s_finger, pivot = R.gate_geometry()
     ball = cq.Workplane("XY").sphere(R.BALL_R)
@@ -794,6 +814,12 @@ def build_signs_balls():
     for k in range(4):
         y, z = R.ramp_pt(s_ball1 + 71.1 * k, R.BALL_R)
         place(bp, M(t=(0, y, z)), f"pollen_{k + 1}", 23, (0, 60 + 30 * k, 120), sku="POLLEN", label=k == 0)
+
+
+def build_kit_only():
+    """детали из списка покупок, которых нет на роботе (только для миниатюр) — шаг 99"""
+    dh = vendor_proto("v_dh", "REV-31-1596")
+    place(dh, M(t=(0, 0, -2000)), "driver_hub", 99, sku="REV-31-1596", label=False)
 
 
 def build_all():
@@ -808,6 +834,7 @@ def build_all():
     build_gate()
     build_electronics()
     build_signs_balls()
+    build_kit_only()
 
 
 # =========================================================================== экспорт GLB
@@ -948,7 +975,10 @@ def write_step(path, insts):
         comp = st.AddComponent(root, plabel[it["proto"]], TopLoc_Location(geom.from_mat4(it["M"])))
         TDataStd_Name.Set_s(comp, TCollection_ExtendedString(f"S{it['step']:02d} {it['name']} {it['sku'] or ''}"))
     st.UpdateAssemblies()
+    from OCP.STEPControl import STEPControl_Controller
+    STEPControl_Controller.Init_s()          # иначе параметры write.* ещё не заведены и молча не применяются
     Interface_Static.SetCVal_s("write.step.schema", "AP214")
+    Interface_Static.SetIVal_s("write.surfacecurve.mode", 0)   # без p-кривых: файл заметно легче, CAD их пересчитает
     w = STEPCAFControl_Writer()
     w.SetColorMode(True)
     w.SetNameMode(True)
@@ -976,7 +1006,7 @@ def main():
     lo = np.array([1e9] * 3)
     hi = -lo
     for it in INST:
-        if it["sku"] == "POLLEN":
+        if it["sku"] == "POLLEN" or it["step"] >= 99:
             continue
         a, b = inst_bbox(it)
         lo = np.minimum(lo, a)
@@ -997,7 +1027,7 @@ def main():
     json.dump(dict(instances=rows, titles=titles, envelope=env), open(os.path.join(OUT, "instructions.json"), "w"),
               ensure_ascii=False, indent=0)
     if "--no-step" not in sys.argv:
-        write_step(os.path.join(OUT, "shmel_detail.step"), INST)
+        write_step(os.path.join(OUT, "shmel_detail.step"), [i for i in INST if i["step"] < 99])   # без «только для набора»
         print("STEP:", round(os.path.getsize(os.path.join(OUT, "shmel_detail.step")) / 1e6, 1), "MB")
 
 

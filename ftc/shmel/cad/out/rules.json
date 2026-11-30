@@ -1,0 +1,304 @@
+{
+ "envelope_mm": {
+  "width": 454.3,
+  "length": 444.4,
+  "height": 308.0
+ },
+ "bbox_all": {
+  "x": [
+   -227.2,
+   227.2
+  ],
+  "y": [
+   -222.0,
+   222.4
+  ],
+  "z": [
+   0.0,
+   308.0
+  ]
+ },
+ "motors": [
+  {
+   "name": "S02_drive_motor_LB",
+   "sku": "5203-2402-0019"
+  },
+  {
+   "name": "S02_drive_motor_LF",
+   "sku": "5203-2402-0019"
+  },
+  {
+   "name": "S02_drive_motor_RB",
+   "sku": "5203-2402-0019"
+  },
+  {
+   "name": "S02_drive_motor_RF",
+   "sku": "5203-2402-0019"
+  },
+  {
+   "name": "S09_motor_intake_gearbox",
+   "sku": "5203-2402-0014"
+  },
+  {
+   "name": "S10_motor_conveyor_gearbox",
+   "sku": "5203-2402-0014"
+  },
+  {
+   "name": "S11_motor_flywheel_gearbox",
+   "sku": "5203-2402-0001"
+  }
+ ],
+ "servos": [
+  {
+   "name": "S12_gate_servo",
+   "sku": "2000-0025-0003"
+  }
+ ],
+ "checks": [
+  {
+   "rule": "R102",
+   "what": "Ширина в стартовой конфигурации",
+   "value": "454.3 мм (17.89\")",
+   "limit": "≤ 457.2 мм (18\")",
+   "ok": true
+  },
+  {
+   "rule": "R102",
+   "what": "Длина в стартовой конфигурации",
+   "value": "444.4 мм (17.50\")",
+   "limit": "≤ 457.2 мм (18\")",
+   "ok": true
+  },
+  {
+   "rule": "R102",
+   "what": "Высота в стартовой конфигурации",
+   "value": "308.0 мм (12.13\")",
+   "limit": "≤ 457.2 мм (18\")",
+   "ok": true
+  },
+  {
+   "rule": "R105",
+   "what": "Раскрытие в матче (подвижных выдвижных узлов нет — габарит тот же)",
+   "value": "454 x 444 x 308 мм",
+   "limit": "≤ 457.2 x 609.6 x 736.6 мм (18x24x29\")",
+   "ok": true
+  },
+  {
+   "rule": "—",
+   "what": "Ничего не ниже поверхности поля",
+   "value": "0.0 мм",
+   "limit": "≥ 0",
+   "ok": true
+  },
+  {
+   "rule": "R503",
+   "what": "Количество моторов",
+   "value": "7",
+   "limit": "≤ 8",
+   "ok": true
+  },
+  {
+   "rule": "R503",
+   "what": "Количество серв",
+   "value": "1",
+   "limit": "≤ 8",
+   "ok": true
+  },
+  {
+   "rule": "R501",
+   "what": "Только разрешённые моторы (goBILDA 5203 Yellow Jacket)",
+   "value": "5203-2402-0001, 5203-2402-0014, 5203-2402-0019",
+   "limit": "Table 12-1",
+   "ok": true
+  },
+  {
+   "rule": "R502",
+   "what": "Только разрешённые сервы (goBILDA 2000 Dual Mode)",
+   "value": "2000-0025-0003",
+   "limit": "Table 12-2",
+   "ok": true
+  },
+  {
+   "rule": "R601",
+   "what": "Ровно 1 основной аккумулятор 12 В NiMH из списка",
+   "value": "3100-0012-0020",
+   "limit": "Table 12-4",
+   "ok": true
+  },
+  {
+   "rule": "R603",
+   "what": "Ровно 1 главный выключатель из списка, доступен, вдали от механизмов",
+   "value": "3103-0005-0001",
+   "limit": "Table 12-5",
+   "ok": true
+  },
+  {
+   "rule": "R701",
+   "what": "1 Control Hub + не более 1 Expansion Hub",
+   "value": "CH=1, EH=1",
+   "limit": "R701",
+   "ok": true
+  },
+  {
+   "rule": "R401",
+   "what": "Таблички номера: ≥2 шт, на противоположных сторонах (180° ≥ 90°), ≥ 6.5\" x 2.5\"",
+   "value": "2 шт, 165 x 64 мм",
+   "limit": "≥ 165.1 x 63.5 мм",
+   "ok": true
+  },
+  {
+   "rule": "G407",
+   "what": "Вместимость: ровно 4 POLLEN (5-му нет места на рампе)",
+   "value": "4 шт, свободно 20 мм < 71 мм",
+   "limit": "≤ 4 элементов",
+   "ok": true
+  },
+  {
+   "rule": "R801",
+   "what": "Нет пневматики/вакуума/накопителей давления",
+   "value": "нет",
+   "limit": "запрещено",
+   "ok": true
+  },
+  {
+   "rule": "R203",
+   "what": "Мячи извлекаются при выключенном роботе (шлюз и ролики проворачиваются руками)",
+   "value": "да",
+   "limit": "R203",
+   "ok": true
+  },
+  {
+   "rule": "CAD",
+   "what": "Нет недопустимых пересечений деталей",
+   "value": "0 пересечений",
+   "limit": "0",
+   "ok": true
+  }
+ ],
+ "collisions": [],
+ "geometry": {
+  "FW": {
+   "center": [
+    -64.0,
+    248.0
+   ],
+   "normal": 108.99,
+   "foot_s": 0.0,
+   "window": [
+    -46.6,
+    46.6
+   ],
+   "max_squeeze_mm": 13.5
+  },
+  "R3": {
+   "center": [
+    -8.0,
+    192.0
+   ],
+   "normal": 83.94,
+   "foot_s": 75.1,
+   "window": [
+    38.0,
+    112.3
+   ],
+   "max_squeeze_mm": 12.6
+  },
+  "R2": {
+   "center": [
+    56.0,
+    160.0
+   ],
+   "normal": 83.94,
+   "foot_s": 146.7,
+   "window": [
+    109.5,
+    183.8
+   ],
+   "max_squeeze_mm": 12.6
+  },
+  "R1": {
+   "center": [
+    120.0,
+    128.0
+   ],
+   "normal": 83.94,
+   "foot_s": 218.2,
+   "window": [
+    181.1,
+    255.4
+   ],
+   "max_squeeze_mm": 12.6
+  },
+  "FR": {
+   "center": [
+    184.0,
+    104.0
+   ],
+   "normal": 91.1,
+   "foot_s": 286.2,
+   "window": [
+    237.4,
+    335.0
+   ],
+   "max_squeeze_mm": 18.4
+  },
+  "FR_floor": {
+   "grab_ball_center_y": 212.0,
+   "squeeze_on_floor": 5.5
+  },
+  "gate": {
+   "s_ball1": 50.2,
+   "s_finger": 11.9,
+   "pivot": [
+    -108.1,
+    133.1
+   ]
+  },
+  "balls_s": [
+   50.2,
+   121.3,
+   192.4,
+   263.5
+  ],
+  "lip_s": 318.7,
+  "capacity_free_mm_after_4": 19.6,
+  "exit": {
+   "point": [
+    -127.6,
+    211.3
+   ],
+   "angle_deg": 60.0,
+   "direction": "назад-вверх"
+  },
+  "window_overlaps": [
+   {
+    "between": "FW-R3",
+    "overlap_mm": 8.6
+   },
+   {
+    "between": "R3-R2",
+    "overlap_mm": 2.8
+   },
+   {
+    "between": "R2-R1",
+    "overlap_mm": 2.7
+   },
+   {
+    "between": "R1-FR",
+    "overlap_mm": 18.0
+   }
+  ],
+  "belts": {
+   "intake  M_FR-FR (GT2 264, 20T/20T)": 112.0,
+   "R1-R2 (GT2 184)": 71.55,
+   "R2-R3 (GT2 184)": 71.55,
+   "conveyor M_CV-R1 (GT2 264)": 112.0,
+   "flywheel M_FW-FW (GT2 232)": 96.0
+  },
+  "off_grid": [],
+  "gaps": {
+   "FW-R3_surface_gap": 2.35,
+   "FR-R1_surface_gap": 4.5
+  }
+ }
+}

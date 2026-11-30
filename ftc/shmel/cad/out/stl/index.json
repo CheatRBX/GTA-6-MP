@@ -1,0 +1,100 @@
+[
+ {
+  "file": "plate_bracket_L_a.stl",
+  "sku": "PRINT-PLATE-BRACKET",
+  "name": "Уголок стенки: стенка → рама Strafer (левый)",
+  "qty": 2,
+  "proto": "bracket_L_rear,bracket_L_front"
+ },
+ {
+  "file": "plate_bracket_L_b.stl",
+  "sku": "PRINT-PLATE-BRACKET",
+  "name": "Уголок стенки: стенка → рама Strafer (левый)",
+  "qty": 1,
+  "proto": "bracket_L_mid"
+ },
+ {
+  "file": "plate_bracket_R_a.stl",
+  "sku": "PRINT-PLATE-BRACKET",
+  "name": "Уголок стенки: стенка → рама Strafer (правый)",
+  "qty": 2,
+  "proto": "bracket_R_rear,bracket_R_front"
+ },
+ {
+  "file": "plate_bracket_R_b.stl",
+  "sku": "PRINT-PLATE-BRACKET",
+  "name": "Уголок стенки: стенка → рама Strafer (правый)",
+  "qty": 1,
+  "proto": "bracket_R_mid"
+ },
+ {
+  "file": "lip_hanger_L.stl",
+  "sku": "PRINT-LIP-HANGER",
+  "name": "Держатель губы рампы (левый)",
+  "qty": 1,
+  "proto": "lip_hanger_L"
+ },
+ {
+  "file": "lip_hanger_R.stl",
+  "sku": "PRINT-LIP-HANGER",
+  "name": "Держатель губы рампы (правый)",
+  "qty": 1,
+  "proto": "lip_hanger_R"
+ },
+ {
+  "file": "hood_rib_L.stl",
+  "sku": "PRINT-HOOD-RIB",
+  "name": "Ребро капота (левый)",
+  "qty": 1,
+  "proto": "hood_rib_L"
+ },
+ {
+  "file": "hood_rib_R.stl",
+  "sku": "PRINT-HOOD-RIB",
+  "name": "Ребро капота (правый)",
+  "qty": 1,
+  "proto": "hood_rib_R"
+ },
+ {
+  "file": "gate_finger.stl",
+  "sku": "PRINT-GATE-FINGER",
+  "name": "Палец шлюза",
+  "qty": 1,
+  "proto": "gate_finger"
+ },
+ {
+  "file": "servo_mount.stl",
+  "sku": "PRINT-SERVO-MOUNT",
+  "name": "Крепление сервы",
+  "qty": 1,
+  "proto": "servo_mount"
+ },
+ {
+  "file": "limelight_mount.stl",
+  "sku": "PRINT-LL-MOUNT",
+  "name": "Кронштейн Limelight 3A",
+  "qty": 1,
+  "proto": "ll_mount"
+ },
+ {
+  "file": "sign_plate.stl",
+  "sku": "PRINT-SIGN",
+  "name": "Табличка номера: основа, 2 красные + 2 синие",
+  "qty": 4,
+  "proto": "sign_L,sign_R"
+ },
+ {
+  "file": "sign_digits.stl",
+  "sku": "PRINT-SIGN",
+  "name": "Цифры номера (белые), вторым цветом",
+  "qty": 4,
+  "proto": "sign_num"
+ },
+ {
+  "file": "chute_clip.stl",
+  "sku": "PRINT-CHUTE-CLIP",
+  "name": "Клипса стенки дорожки/воронки",
+  "qty": 10,
+  "proto": "chute_clip"
+ }
+]

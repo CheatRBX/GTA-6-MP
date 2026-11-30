@@ -1,0 +1,312 @@
+[
+ {
+  "sku": "5105-0208-0019",
+  "qty": 1,
+  "name": "1:1 Conversion Kit for 19.2:1 Ratio Gearbox"
+ },
+ {
+  "sku": "5203-2402-0019",
+  "qty": 3,
+  "name": "5203 Series Yellow Jacket Planetary Gear Motor (19.2:1 Ratio, 312 RPM, 3.3 - 5V Encoder)"
+ },
+ {
+  "sku": "5203-2402-0051",
+  "qty": 1,
+  "name": "5203 Series Yellow Jacket Planetary Gear Motor (50.9:1 Ratio, 117 RPM, 3.3 - 5V Encoder)"
+ },
+ {
+  "sku": "3801-0613-0100",
+  "qty": 4,
+  "name": "2-Pos JST VH [MH-FC] to 3.5mm Bullet [MH-FC] Adaptor (100mm Length)"
+ },
+ {
+  "sku": "3801-0709-0600",
+  "qty": 4,
+  "name": "Encoder Cable, 600mm Length (4-Pos JST PH [MH-FC] to 4-Pos JST XH [MH-FC])"
+ },
+ {
+  "sku": "2000-0025-0002",
+  "qty": 2,
+  "name": "2000 Series Dual Mode Servo (25-2, Torque)"
+ },
+ {
+  "sku": "3102-0001-0001",
+  "qty": 1,
+  "name": "Servo Programmer for 2000 Series Dual Mode Servo"
+ },
+ {
+  "sku": "3217-0001-2501",
+  "qty": 3,
+  "name": "Compact ServoBlock™ (Standard Size, H25T Spline, Hub Shaft)"
+ },
+ {
+  "sku": "1802-0043-0001",
+  "qty": 1,
+  "name": "1802 Series Servo Frame (43mm Width, for Standard Size Servos)"
+ },
+ {
+  "sku": "1908-0025-0032",
+  "qty": 1,
+  "name": "1908 Series Servo Hub (25 Tooth Spline, 32mm Diameter)"
+ },
+ {
+  "sku": "3802-1718-0300",
+  "qty": 2,
+  "name": "3-Pos TJC8 Servo Extension (MH-FC to FH-MC, 300mm Length)"
+ },
+ {
+  "sku": "3802-1718-0600",
+  "qty": 2,
+  "name": "3-Pos TJC8 Servo Extension (MH-FC to FH-MC, 600mm Length)"
+ },
+ {
+  "sku": "3100-0012-0020",
+  "qty": 1,
+  "name": "12V NiMH Nested Battery (3000mAh, 20A Fuse, XT30 Connector)"
+ },
+ {
+  "sku": "3101-0012-0001",
+  "qty": 1,
+  "name": "12V Battery Charger (NiCad/NiMH, XT30 Connector)"
+ },
+ {
+  "sku": "1209-0001-0001",
+  "qty": 1,
+  "name": "Battery Mount for 12V NiMH Nested Battery"
+ },
+ {
+  "sku": "2909-0101-0100",
+  "qty": 100,
+  "name": "Zip Tie (100mm Length, Black) - 100 Pack"
+ },
+ {
+  "sku": "1120-0001-0048",
+  "qty": 2,
+  "name": "1120 Series U-Channel (1 Hole, 48mm Length)"
+ },
+ {
+  "sku": "1120-0015-0384",
+  "qty": 2,
+  "name": "1120 Series U-Channel (15 Hole, 384mm Length)"
+ },
+ {
+  "sku": "1121-0001-0048",
+  "qty": 2,
+  "name": "1121 Series Low-Side U-Channel (1 Hole, 48mm Length)"
+ },
+ {
+  "sku": "1121-0005-0144",
+  "qty": 2,
+  "name": "1121 Series Low-Side U-Channel (5 Hole, 144mm Length)"
+ },
+ {
+  "sku": "1117-0040-0352",
+  "qty": 3,
+  "name": "Clear Polycarbonate Grid Plate (1.5mm Thickness, 5 x 44 Hole, 40 x 352mm)"
+ },
+ {
+  "sku": "1117-0088-0352",
+  "qty": 2,
+  "name": "Clear Polycarbonate Grid Plate (1.5mm Thickness, 11 x 44 Hole, 88 x 352mm)"
+ },
+ {
+  "sku": "1117-0216-0352",
+  "qty": 1,
+  "name": "Clear Polycarbonate Grid Plate (1.5mm Thickness, 27 x 44 Hole, 216 x 352mm)"
+ },
+ {
+  "sku": "1201-0043-0002",
+  "qty": 6,
+  "name": "1201 Series Quad Block Pattern Mount (43-2)"
+ },
+ {
+  "sku": "1205-0002-0001",
+  "qty": 4,
+  "name": "1205 Series Dual Block Mount (2-1) - 2 Pack"
+ },
+ {
+  "sku": "1501-0006-0430",
+  "qty": 8,
+  "name": "1501 Series M4 x 0.7mm Standoff (6mm OD, 43mm Length) - 4 Pack"
+ },
+ {
+  "sku": "1502-0006-0110",
+  "qty": 4,
+  "name": "1502 Series 4mm ID Spacer (6mm OD, 11mm Length) - 4 Pack"
+ },
+ {
+  "sku": "1505-0032-0080",
+  "qty": 2,
+  "name": "1505 Series 32mm OD Counterbored Pattern Spacer (8mm Length)"
+ },
+ {
+  "sku": "1516-4008-0240",
+  "qty": 4,
+  "name": "1516 Series 8mm REX® Standoff (24mm Length) - 4 Pack"
+ },
+ {
+  "sku": "1516-4008-0430",
+  "qty": 4,
+  "name": "1516 Series 8mm REX® Standoff (43mm Length) - 4 Pack"
+ },
+ {
+  "sku": "1522-0010-0120",
+  "qty": 8,
+  "name": "1522 Series 8mm ID Spacer (10mm OD, 12mm Length) - 4 Pack"
+ },
+ {
+  "sku": "2302-0014-0100",
+  "qty": 1,
+  "name": "2302 Series Aluminum, MOD 0.8, Hub Mount Gear (14mm Bore, 100 Tooth)"
+ },
+ {
+  "sku": "2303-4008-0030",
+  "qty": 4,
+  "name": "2303 Series Steel, MOD 0.8 Pinion Gear (8mm REX® Bore, 30 Tooth)"
+ },
+ {
+  "sku": "3309-0108-0050",
+  "qty": 150,
+  "name": "3309 Series 8mm Pitch Plastic Chain Link (50 Links)"
+ },
+ {
+  "sku": "3307-4008-0010",
+  "qty": 4,
+  "name": "3307 Series 8mm Pitch Steel Set-Screw Sprocket (8mm REX® Bore, 10 Tooth)"
+ },
+ {
+  "sku": "3613-4008-0048",
+  "qty": 7,
+  "name": "GripForce Gecko™ Wheel (8mm REX® Bore, 48mm Diameter)"
+ },
+ {
+  "sku": "3613-0014-0072",
+  "qty": 2,
+  "name": "GripForce Gecko™ Wheel (14mm Bore, 72mm Diameter)"
+ },
+ {
+  "sku": "3618-4008-0016",
+  "qty": 16,
+  "name": "Intake Roller Wheel (8mm REX®, 16mm Diameter, 16mm Width, 30A Durometer) - 8 Pack"
+ },
+ {
+  "sku": "3624-0014-0096",
+  "qty": 2,
+  "name": "96mm Omni Wheel (14mm Bore, 50A Durometer)"
+ },
+ {
+  "sku": "3626-0014-0096",
+  "qty": 5,
+  "name": "Hogback Traction Wheel (96mm Diameter, 50A Durometer)"
+ },
+ {
+  "sku": "1611-0514-4008",
+  "qty": 20,
+  "name": "1611 Series Flanged Ball Bearing (8mm REX® ID x 14mm OD, 5mm Thickness) - 2 Pack"
+ },
+ {
+  "sku": "1616-0016-0002",
+  "qty": 4,
+  "name": "1616 Series Drop-Center Bearing Plate (2mm Drop) - 4 Pack"
+ },
+ {
+  "sku": "2106-4008-0800",
+  "qty": 8,
+  "name": "8mm REX® Shaft with E-Clip (Stainless Steel, 80mm Length)"
+ },
+ {
+  "sku": "2106-4008-2400",
+  "qty": 1,
+  "name": "8mm REX® Shaft with E-Clip (Stainless Steel, 240mm Length)"
+ },
+ {
+  "sku": "2106-4008-2640",
+  "qty": 1,
+  "name": "8mm REX® Shaft with E-Clip (Stainless Steel, 264mm Length)"
+ },
+ {
+  "sku": "1309-0016-4008",
+  "qty": 6,
+  "name": "1309 Series Sonic Hub (8mm REX® Bore)"
+ },
+ {
+  "sku": "1310-0016-4008",
+  "qty": 6,
+  "name": "1310 Series Hyper Hub (8mm REX® Bore)"
+ },
+ {
+  "sku": "2920-0001-4008",
+  "qty": 4,
+  "name": "2920 Series Steel Set-Screw Collar (8mm REX® Bore) - 2 Pack"
+ },
+ {
+  "sku": "2800-0004-0006",
+  "qty": 50,
+  "name": "2800 Series Zinc-Plated Steel Socket Head Screw (M4 x 0.7mm, 6mm Length) - 25 Pack"
+ },
+ {
+  "sku": "2800-0004-0008",
+  "qty": 200,
+  "name": "2800 Series Zinc-Plated Steel Socket Head Screw (M4 x 0.7mm, 8mm Length) - 25 Pack"
+ },
+ {
+  "sku": "2800-0004-0010",
+  "qty": 100,
+  "name": "2800 Series Zinc-Plated Steel Socket Head Screw (M4 x 0.7mm, 10mm Length) - 25 Pack"
+ },
+ {
+  "sku": "2800-0004-0012",
+  "qty": 100,
+  "name": "2800 Series Zinc-Plated Steel Socket Head Screw (M4 x 0.7mm, 12mm Length) - 25 Pack"
+ },
+ {
+  "sku": "2800-0004-0014",
+  "qty": 25,
+  "name": "2800 Series Zinc-Plated Steel Socket Head Screw (M4 x 0.7mm, 14mm Length) - 25 Pack"
+ },
+ {
+  "sku": "2800-0004-0018",
+  "qty": 50,
+  "name": "2800 Series Zinc-Plated Steel Socket Head Screw (M4 x 0.7mm, 18mm Length) - 25 Pack"
+ },
+ {
+  "sku": "2800-0004-0020",
+  "qty": 25,
+  "name": "2800 Series Zinc-Plated Steel Socket Head Screw (M4 x 0.7mm, 20mm Length) - 25 Pack"
+ },
+ {
+  "sku": "2800-0004-0030",
+  "qty": 25,
+  "name": "2800 Series Zinc-Plated Steel Socket Head Screw (M4 x 0.7mm, 30mm Length) - 25 Pack"
+ },
+ {
+  "sku": "2812-0004-0007",
+  "qty": 200,
+  "name": "2812 Series Zinc-Plated Steel Nylon-Insert Locknut (M4 x 0.7mm, 7mm Hex) - 25 Pack"
+ },
+ {
+  "sku": "2801-0004-0008",
+  "qty": 100,
+  "name": "2801 Series Zinc-Plated Steel Washer (4mm ID x 8mm OD) - 25 Pack"
+ },
+ {
+  "sku": "2807-0811-0500",
+  "qty": 36,
+  "name": "2807 Series Stainless Steel Shim (8mm ID x 11mm OD, 0.50mm Thickness) - 12 Pack"
+ },
+ {
+  "sku": "5027103001",
+  "qty": 1,
+  "name": "Wera Tools 2.5mm Ball-End Hex-Plus L-Key"
+ },
+ {
+  "sku": "5027104001",
+  "qty": 1,
+  "name": "Wera Tools 3mm Ball-End Hex-Plus L-Key"
+ },
+ {
+  "sku": "4206-0070-0001",
+  "qty": 1,
+  "name": "7mm Combination Nut Driver"
+ }
+]

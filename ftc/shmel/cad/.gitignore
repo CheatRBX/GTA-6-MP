@@ -1,5 +1,9 @@
 vendor/
 __pycache__/
+# корневой .gitignore исключает все out/ — результаты CAD возвращаем, кроме тяжёлых промежуточных
+!out/
 out/shmel_detail.glb
 out/shmel_hq.glb
 out/shmel_detail.step
+out/shmel.step
+out/shmel.glb

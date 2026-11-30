@@ -1,0 +1,330 @@
+[
+{
+"out": "step01a.jpg",
+"q": "step=1&az=35&el=30&w=1400&h=1000"
+},
+{
+"out": "step02a.jpg",
+"q": "step=2&az=35&el=34&w=1400&h=1000"
+},
+{
+"out": "step03a.jpg",
+"q": "step=3&az=35&el=-30&ground=0&w=1400&h=1000"
+},
+{
+"out": "step04a.jpg",
+"q": "step=4&az=35&el=24&w=1400&h=1000"
+},
+{
+"out": "step05a.jpg",
+"q": "step=5&mode=solo&solo=^side_plate_R$&az=0&el=0&labels=0&fov=14&w=1400&h=1000"
+},
+{
+"out": "step05b.jpg",
+"q": "step=5&mode=solo&solo=^side_plate_L$&az=180&el=0&labels=0&fov=14&w=1400&h=1000"
+},
+{
+"out": "step06a.jpg",
+"q": "step=6&az=40&el=32&w=1400&h=1000"
+},
+{
+"out": "step07a.jpg",
+"q": "step=7&az=22&el=16&zoom=1.05&w=1400&h=1000"
+},
+{
+"out": "step08a.jpg",
+"q": "step=8&az=40&el=36&w=1400&h=1000"
+},
+{
+"out": "step09a.jpg",
+"q": "step=9&az=70&el=42&hide=side_plate_R&w=1400&h=1000"
+},
+{
+"out": "step10a.jpg",
+"q": "step=10&az=-50&el=36&hide=side_plate_R&w=1400&h=1000"
+},
+{
+"out": "step11a.jpg",
+"q": "step=11&az=30&el=32&zoom=1.25&hide=side_plate_R&w=1400&h=1000"
+},
+{
+"out": "step12a.jpg",
+"q": "step=12&az=-12&el=16&w=1400&h=1000"
+},
+{
+"out": "step12b.jpg",
+"q": "step=12&az=192&el=16&w=1400&h=1000"
+},
+{
+"out": "step13a.jpg",
+"q": "step=13&az=78&el=26&w=1400&h=1000"
+},
+{
+"out": "step14a.jpg",
+"q": "step=14&az=168&el=20&w=1400&h=1000"
+},
+{
+"out": "step15a.jpg",
+"q": "step=15&az=18&el=22&w=1400&h=1000"
+},
+{
+"out": "step16a.jpg",
+"q": "step=16&az=-55&el=32&hide=side_plate_R&w=1400&h=1000"
+},
+{
+"out": "step17a.jpg",
+"q": "step=17&az=6&el=24&w=1400&h=1000"
+},
+{
+"out": "step18a.jpg",
+"q": "step=18&clip=15&az=0&el=8&zoom=2.3&target=-10,-95,140&fov=20&w=1400&h=1000"
+},
+{
+"out": "step18b.jpg",
+"q": "step=18&az=205&el=26&hide=side_plate_L|ramp_narrow|hood_arc|lane_wall_L&w=1400&h=1000"
+},
+{
+"out": "step19a.jpg",
+"q": "step=19&az=200&el=20&w=1400&h=1000"
+},
+{
+"out": "step20a.jpg",
+"q": "step=20&az=-35&el=22&w=1400&h=1000"
+},
+{
+"out": "step20b.jpg",
+"q": "step=20&az=212&el=22&w=1400&h=1000"
+},
+{
+"out": "step22a.jpg",
+"q": "step=22&az=40&el=28&w=1400&h=1000"
+},
+{
+"out": "hero_iso.jpg",
+"q": "step=99&mode=final&az=38&el=24&labels=0&w=1400&h=1000"
+},
+{
+"out": "hero_rear.jpg",
+"q": "step=99&mode=final&az=-135&el=26&labels=0&w=1400&h=1000"
+},
+{
+"out": "hero_cut.jpg",
+"q": "step=99&mode=final&clip=0&az=0&el=6&labels=0&fov=16&w=1400&h=1000"
+},
+{
+"out": "view_side.jpg",
+"q": "step=99&mode=final&az=0&el=0&labels=0&fov=8&w=1400&h=1000"
+},
+{
+"out": "view_top.jpg",
+"q": "step=99&mode=final&az=0&el=89.5&labels=0&fov=8&w=1400&h=1000"
+},
+{
+"out": "view_front.jpg",
+"q": "step=99&mode=final&az=90&el=0&labels=0&fov=8&w=1400&h=1000"
+},
+{
+"out": "view_rear.jpg",
+"q": "step=99&mode=final&az=-90&el=0&labels=0&fov=8&w=1400&h=1000"
+},
+{
+"out": "thumb_3209-0001-0007.png",
+"q": "mode=solo&solo=^strafer_&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
+},
+{
+"out": "thumb_5203-2402-0019.png",
+"q": "mode=solo&solo=^strafer_motor_RF$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
+},
+{
+"out": "thumb_3625-0202-0104.png",
+"q": "mode=solo&solo=^strafer_wheel_RF$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
+},
+{
+"out": "thumb_1120-0017-0432.png",
+"q": "mode=solo&solo=^strafer_rail_L$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
+},
+{
+"out": "thumb_1120-0010-0264.png",
+"q": "mode=solo&solo=^strafer_crossbeam_center$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
+},
+{
+"out": "thumb_2110-0608-0002.png",
+"q": "mode=solo&solo=^strafer_hubshaft_RF$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
+},
+{
+"out": "thumb_1116-0232-0424.png",
+"q": "mode=solo&solo=^side_plate_R$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
+},
+{
+"out": "thumb_PRINT-PLATE-BRACKET.png",
+"q": "mode=solo&solo=^bracket_R_mid$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
+},
+{
+"out": "thumb_1611-0514-4008.png",
+"q": "mode=solo&solo=^bearing_R_FR$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
+},
+{
+"out": "thumb_1516-4008-2640.png",
+"q": "mode=solo&solo=^standoff_sup1$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
+},
+{
+"out": "thumb_2800-0004-0008.png",
+"q": "mode=solo&solo=^scr_so_sup1_1$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
+},
+{
+"out": "thumb_2800-0004-0010.png",
+"q": "mode=solo&solo=^scr_br_R_mid_0_88$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
+},
+{
+"out": "thumb_2800-0004-0012.png",
+"q": "mode=solo&solo=^scr_flywheel_1_0$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
+},
+{
+"out": "thumb_2800-0004-0030.png",
+"q": "mode=solo&solo=^scr_gecko72_FR_0_0$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
+},
+{
+"out": "thumb_2812-0004-0007.png",
+"q": "mode=solo&solo=^nut_br_R_mid_0_88$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
+},
+{
+"out": "thumb_1117-0216-0352.png",
+"q": "mode=solo&solo=^ramp_wide$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
+},
+{
+"out": "thumb_1117-0088-0352.png",
+"q": "mode=solo&solo=^ramp_narrow$|^hood_arc$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
+},
+{
+"out": "thumb_1117-0040-0352.png",
+"q": "mode=solo&solo=^lane_wall_R$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
+},
+{
+"out": "thumb_PRINT-LIP-HANGER.png",
+"q": "mode=solo&solo=^lip_hanger_R$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
+},
+{
+"out": "thumb_PRINT-HOOD-RIB.png",
+"q": "mode=solo&solo=^hood_rib_R$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
+},
+{
+"out": "thumb_2106-4008-3120.png",
+"q": "mode=solo&solo=^shaft_R3$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
+},
+{
+"out": "thumb_3613-4008-0048.png",
+"q": "mode=solo&solo=^gecko48_R1_0$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
+},
+{
+"out": "thumb_2923-1024-4008.png",
+"q": "mode=solo&solo=^collar_R1_0$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
+},
+{
+"out": "thumb_3422-4008-0020.png",
+"q": "mode=solo&solo=^pulley_R2_R$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
+},
+{
+"out": "thumb_3423-0006-0184.png",
+"q": "mode=solo&solo=^belt_R2R3$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
+},
+{
+"out": "thumb_3423-0006-0264.png",
+"q": "mode=solo&solo=^belt_conveyor$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
+},
+{
+"out": "thumb_3423-0006-0232.png",
+"q": "mode=solo&solo=^belt_flywheel$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
+},
+{
+"out": "thumb_3632-0014-0072.png",
+"q": "mode=solo&solo=^gecko72_FR_0$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
+},
+{
+"out": "thumb_1309-0016-4008.png",
+"q": "mode=solo&solo=^gecko72_FR_0_hub$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
+},
+{
+"out": "thumb_5203-2402-0014.png",
+"q": "mode=solo&solo=^motor_conveyor$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
+},
+{
+"out": "thumb_3613-0014-0096.png",
+"q": "mode=solo&solo=^gecko96_0$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
+},
+{
+"out": "thumb_3628-0032-0082.png",
+"q": "mode=solo&solo=^flywheel_0$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
+},
+{
+"out": "thumb_1313-1632-4008.png",
+"q": "mode=solo&solo=^flywheel_0_hub$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
+},
+{
+"out": "thumb_5203-2402-0001.png",
+"q": "mode=solo&solo=^motor_flywheel$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
+},
+{
+"out": "thumb_2000-0025-0003.png",
+"q": "mode=solo&solo=^gate_servo$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
+},
+{
+"out": "thumb_1906-0025-0032.png",
+"q": "mode=solo&solo=^gate_servohub$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
+},
+{
+"out": "thumb_PRINT-GATE-FINGER.png",
+"q": "mode=solo&solo=^gate_finger$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
+},
+{
+"out": "thumb_PRINT-SERVO-MOUNT.png",
+"q": "mode=solo&solo=^servo_mount$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
+},
+{
+"out": "thumb_1209-0001-0001.png",
+"q": "mode=solo&solo=^battery_mount$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
+},
+{
+"out": "thumb_3100-0012-0020.png",
+"q": "mode=solo&solo=^battery$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
+},
+{
+"out": "thumb_3103-0005-0001.png",
+"q": "mode=solo&solo=^power_switch$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
+},
+{
+"out": "thumb_REV-31-1595.png",
+"q": "mode=solo&solo=^control_hub$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
+},
+{
+"out": "thumb_REV-31-1153.png",
+"q": "mode=solo&solo=^expansion_hub$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
+},
+{
+"out": "thumb_3122-0002-0001.png",
+"q": "mode=solo&solo=^limelight$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
+},
+{
+"out": "thumb_PRINT-LL-MOUNT.png",
+"q": "mode=solo&solo=^ll_mount$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
+},
+{
+"out": "thumb_REV-31-1557.png",
+"q": "mode=solo&solo=^color_sensor$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
+},
+{
+"out": "thumb_PRINT-SIGN.png",
+"q": "mode=solo&solo=^sign_R(_number)?$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
+},
+{
+"out": "thumb_1501-0006-0240.png",
+"q": "mode=solo&solo=^sign_R_standoff0$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
+},
+{
+"out": "thumb_POLLEN.png",
+"q": "mode=solo&solo=^pollen_1$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
+},
+{
+"out": "thumb_REV-31-1596.png",
+"q": "mode=solo&solo=^driver_hub$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
+}
+]
