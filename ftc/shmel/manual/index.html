@@ -1,0 +1,1064 @@
+<title>Робот ШМЕЛЬ</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Unbounded:wght@600;700&display=swap">
+<style>
+/* Layout: инженерная инструкция — липкое оглавление слева, лента шагов справа; жёлтый goBILDA только как маркер */
+:root{
+  --bg:#eef1f4; --panel:#ffffff; --panel-2:#f6f8fa; --fg:#14181d; --muted:#5a6470; --line:#d3dae2;
+  --accent:#f2b705; --accent-ink:#7a5a00; --accent-soft:#fff3c4;
+  --ok:#1d7a45; --ok-soft:#e1f3e8; --bad:#b3261e; --bad-soft:#fbe4e2; --info:#2456c4; --info-soft:#e4ecfb;
+  --red:#c62828; --blue:#1f4fbf; --viewer:#e4e9ef;
+  --f-display:"Unbounded","IBM Plex Sans",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1317; --panel:#171c22; --panel-2:#1d232a; --fg:#e7ebf0; --muted:#9aa5b2; --line:#2b333c;
+  --accent:#f5c42c; --accent-ink:#f5c42c; --accent-soft:#3a3010;
+  --ok:#5fcf8e; --ok-soft:#14301f; --bad:#ff8a80; --bad-soft:#3a1714; --info:#8fb0ff; --info-soft:#17233d;
+  --red:#ef5350; --blue:#5b8cff; --viewer:#1b2129; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1317; --panel:#171c22; --panel-2:#1d232a; --fg:#e7ebf0; --muted:#9aa5b2; --line:#2b333c;
+  --accent:#f5c42c; --accent-ink:#f5c42c; --accent-soft:#3a3010;
+  --ok:#5fcf8e; --ok-soft:#14301f; --bad:#ff8a80; --bad-soft:#3a1714; --info:#8fb0ff; --info-soft:#17233d;
+  --red:#ef5350; --blue:#5b8cff; --viewer:#1b2129; color-scheme:dark}
+*{box-sizing:border-box}
+img{height:auto}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
+a{color:var(--info)} a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+code,.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+code{font-size:.84em;background:var(--panel-2);border:1px solid var(--line);border-radius:4px;padding:0 .3em;white-space:nowrap}
+.muted{color:var(--muted)}
+h1,h2,h3,h4{text-wrap:balance;line-height:1.2}
+h2{font-family:var(--f-display);font-weight:600;font-size:clamp(1.35rem,2.6vw,1.75rem);margin:0 0 .6rem;letter-spacing:-.01em}
+h3{font-size:1.15rem;margin:0}
+h4{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:1.1rem 0 .4rem}
+.wrap{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:250px minmax(0,1fr);gap:32px}
+@media (max-width:980px){.wrap{grid-template-columns:minmax(0,1fr)}}
+/* hero */
+.hero{max-width:1240px;margin:0 auto;padding-block:36px 24px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center}
+@media (max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+.eyebrow{font-family:var(--f-mono);font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.hero h1{font-family:var(--f-display);font-weight:700;font-size:clamp(2.6rem,7vw,4.4rem);margin:.2rem 0 .4rem;letter-spacing:-.02em}
+.hero h1 span{background:linear-gradient(transparent 62%,var(--accent) 62%,var(--accent) 92%,transparent 92%)}
+.lead{font-size:1.08rem;max-width:58ch;margin:0 0 1rem}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+@media (max-width:520px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fact{background:var(--panel);padding:12px 14px;min-width:0}
+.fact b{display:block;font-family:var(--f-mono);font-size:1.02rem;font-weight:600}
+.fact span{font-size:.8rem;color:var(--muted)}
+.hero-img{border-radius:12px;border:1px solid var(--line);background:var(--viewer);aspect-ratio:1000/720;width:100%;max-width:100%;object-fit:cover}
+/* toc */
+.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px);align-self:start;max-height:calc(100vh - 32px);overflow:auto;font-size:.9rem;padding-block:8px}
+.toc ul{list-style:none;margin:0;padding:0}
+.toc>ul>li>a{display:block;padding:5px 8px;border-radius:6px;color:var(--fg);text-decoration:none;font-weight:500}
+.toc a:hover{background:var(--panel)}
+.toc .steps a{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:8px;align-items:center;padding:4px 8px;color:var(--fg);text-decoration:none;border-radius:6px;font-size:.84rem}
+.toc .steps a:hover{background:var(--panel)}
+.dot{width:10px;height:10px;border-radius:50%;border:2px solid var(--muted)}
+.dot.on{background:var(--ok);border-color:var(--ok)}
+.progress{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
+.progress b{font-family:var(--f-mono);font-size:1.4rem}
+.pbar{height:8px;background:var(--panel-2);border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-top:6px}
+.pbar i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
+@media (max-width:980px){.toc{position:static;max-height:none}.toc details>ul{columns:2}}
+@media (max-width:520px){.toc details>ul{columns:1}}
+.toc summary{cursor:pointer;font-weight:600;padding:6px 8px}
+@media (min-width:981px){.toc summary{display:none}}
+/* sections */
+main{min-width:0;display:grid;gap:40px}
+section{min-width:0;scroll-margin-top:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+.prose{max-width:72ch}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:.74rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);background:var(--panel-2);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right;white-space:nowrap}
+.chip{display:inline-block;font-size:.74rem;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.chip.ok{background:var(--ok-soft);color:var(--ok)} .chip.bad{background:var(--bad-soft);color:var(--bad)}
+.why{font-size:.8rem;color:var(--muted)}
+.bom-h{display:flex;justify-content:space-between;gap:12px;margin:22px 0 8px;font-size:1rem}
+.total{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:baseline;margin:6px 0 16px}
+.total b{font-family:var(--f-mono);font-size:1.6rem}
+/* viewer */
+.viewer{position:relative;background:var(--viewer);border:1px solid var(--line);border-radius:12px;overflow:hidden;aspect-ratio:4/3;max-width:100%}
+@media (min-width:900px){.viewer{aspect-ratio:16/9}}
+.viewer canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.viewer .fallback{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.viewer .loading{position:absolute;left:12px;bottom:12px;font-size:.8rem;color:var(--muted);background:var(--panel);padding:2px 8px;border-radius:6px}
+.vbar{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
+.btn,button{font:inherit;font-size:.86rem;border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:8px;padding:6px 12px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#1b1500}
+.vstep{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin-top:12px}
+.vstep input[type=range]{width:100%;accent-color:var(--accent)}
+.vstep output{font-size:.92rem}
+.vstep output b{font-family:var(--f-mono)}
+/* how */
+.how{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:860px){.how{grid-template-columns:minmax(0,1fr)}}
+.how img{border-radius:10px;border:1px solid var(--line);width:100%;background:var(--viewer)}
+.path{margin:0;padding-left:1.3em;display:grid;gap:8px}
+.path li::marker{font-family:var(--f-mono);font-weight:600;color:var(--accent-ink)}
+.dims{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+@media (max-width:700px){.dims{grid-template-columns:minmax(0,1fr)}}
+.dims figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.dims img{display:block;width:100%;background:var(--viewer)}
+.dims figcaption{padding:8px 12px;font-size:.86rem}
+.dims figcaption b{font-family:var(--f-mono)}
+/* steps */
+.step{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;display:grid;gap:12px;scroll-margin-top:16px}
+.step-h{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:baseline}
+.step-n{font-family:var(--f-mono);font-size:.8rem;font-weight:600;background:var(--accent);color:#1b1500;padding:2px 8px;border-radius:6px;white-space:nowrap}
+.step-meta{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.85rem;color:var(--muted);align-items:center}
+.step-meta .pct{font-family:var(--f-mono);color:var(--fg);font-weight:600}
+.done{display:inline-flex;gap:6px;align-items:center;color:var(--fg);font-weight:500;cursor:pointer}
+.done input{width:18px;height:18px;accent-color:var(--ok)}
+.bar{grid-column:1/-1;position:relative;height:6px;background:var(--panel-2);border-radius:4px;border:1px solid var(--line)}
+.bar i{position:absolute;top:0;bottom:0;background:var(--accent);border-radius:4px}
+.src{font-size:.82rem;color:var(--muted)}
+.step-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+@media (max-width:1100px){.step-body{grid-template-columns:minmax(0,1fr)}}
+.step-text{min-width:0}
+.step-imgs{display:grid;gap:10px;align-content:start;min-width:0}
+.step-imgs figure,.duo figure{margin:0}
+.step-imgs img{border-radius:8px;border:1px solid var(--line);background:var(--viewer);width:100%;height:auto}
+.plist{list-style:none;margin:0;padding:0;display:grid;gap:3px;font-size:.88rem}
+.plist .q{font-family:var(--f-mono);font-weight:600;display:inline-block;min-width:2.4em}
+.do{margin:0;padding-left:1.4em;display:grid;gap:8px}
+.do li::marker{font-family:var(--f-mono);font-weight:600}
+.check{margin-top:14px;background:var(--ok-soft);border-radius:8px;padding:10px 14px;font-size:.92rem}
+.check b{color:var(--ok)} .check ul{margin:4px 0 0;padding-left:1.2em}
+.warn{margin-top:10px;background:var(--accent-soft);border-radius:8px;padding:10px 14px;font-size:.92rem}
+.warn b{color:var(--accent-ink)}
+.show3d{margin-top:12px}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media (max-width:700px){.duo{grid-template-columns:minmax(0,1fr)}}
+.duo img{background:#fff;border:1px solid var(--line);border-radius:8px;width:100%}
+.duo figcaption{font-size:.84rem;color:var(--muted);margin-top:4px}
+/* wiring */
+.svgwrap{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+.svgwrap svg{display:block;min-width:760px;width:100%;height:auto}
+.wb{fill:var(--panel-2);stroke:var(--line);stroke-width:1.5}
+.wt{fill:var(--fg);font-family:var(--f-body);font-size:13px}
+.ws{fill:var(--muted);font-family:var(--f-mono);font-size:11px}
+.wp{stroke:var(--red);stroke-width:3;fill:none}
+.wn{stroke:var(--fg);stroke-width:2;fill:none}
+.wd{stroke:var(--info);stroke-width:2;fill:none}
+.wy{stroke:var(--accent);stroke-width:2.5;fill:none}
+/* code */
+pre{margin:0;background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:14px;overflow:auto;max-height:520px;font-size:.8rem;line-height:1.45}
+pre code{background:none;border:0;padding:0;white-space:pre;font-size:inherit}
+.codebar code{white-space:normal;overflow-wrap:anywhere}
+.codebar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px;flex-wrap:wrap}
+/* checklist */
+.cl{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.cl label{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:start;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;cursor:pointer}
+.cl input{width:18px;height:18px;margin-top:2px;accent-color:var(--ok)}
+.cl code{white-space:nowrap}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media (max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}}
+ul.tight{margin:0;padding-left:1.2em;display:grid;gap:4px}
+footer{max-width:1240px;margin:40px auto 0;font-size:.84rem;color:var(--muted)}
+</style>
+
+<header class="hero">
+  <div>
+    <div class="eyebrow">FIRST Tech Challenge · BIOBUZZ 2026–27 · робот для HIVE</div>
+    <h1><span>ШМЕЛЬ</span></h1>
+    <p class="lead">CAD и полная инструкция сборки от 0 до 100%. Только реальные детали goBILDA и REV с артикулами и ценами. Габариты и комплектация проверены по правилам Competition Manual скриптом прямо из модели.</p>
+    <div class="facts">
+      <div class="fact"><b>454 × 444 × 308&nbsp;мм</b><span>17.9 × 17.5 × 12.1″, лимит 18″ (R102)</span></div>
+      <div class="fact"><b>7 / 8 моторов</b><span>и 1 / 8 серв (R503)</span></div>
+      <div class="fact"><b>4 POLLEN</b><span>ровно столько вмещает (G407)</span></div>
+      <div class="fact"><b>17 / 17 проверок</b><span>все пройдены</span></div>
+      <div class="fact"><b>≈ $2&nbsp;837</b><span>с пультом; без пульта ≈ $2&nbsp;547</span></div>
+      <div class="fact"><b>≈ 10 ч сборки</b><span>+ ≈6 ч 3D-печати</span></div>
+    </div>
+  </div>
+  <img class="hero-img" src="img/hero_iso.jpg" alt="Робот ШМЕЛЬ: шасси mecanum, рампа с роликами, флайвил сзади" width="1000" height="720">
+</header>
+
+<div class="wrap">
+<nav class="toc" aria-label="Оглавление">
+  <div class="progress"><span class="muted">Собрано</span><br><b id="pctAll">0%</b>
+    <div class="pbar"><i id="pbarAll"></i></div><span class="muted" style="font-size:.78rem">Отмечайте «готово» в каждом шаге. Отметки сохраняются в этом браузере.</span></div>
+  <details open><summary>Оглавление</summary>
+  <ul>
+    <li><a href="#viewer">3D-модель</a></li>
+    <li><a href="#how">Как он играет</a></li>
+    <li><a href="#rules">Соответствие правилам</a></li>
+    <li><a href="#bom">Что купить</a></li>
+    <li><a href="#prep">Подготовка деталей</a></li>
+    <li><a href="#build">Сборка 0 → 100%</a>
+      <ul class="steps"><li><a href="#step-1"><span class="dot" data-dot="1"></span><span>1. Рама шасси Strafer</span><span class="num muted">8%</span></a></li><li><a href="#step-2"><span class="dot" data-dot="2"></span><span>2. Приводные модули</span><span class="num muted">20%</span></a></li><li><a href="#step-3"><span class="dot" data-dot="3"></span><span>3. Колёса mecanum</span><span class="num muted">24%</span></a></li><li><a href="#step-4"><span class="dot" data-dot="4"></span><span>4. Боковые пластины: сверловка и подшипники</span><span class="num muted">32%</span></a></li><li><a href="#step-5"><span class="dot" data-dot="5"></span><span>5. Пластины на раму и стяжки</span><span class="num muted">37%</span></a></li><li><a href="#step-6"><span class="dot" data-dot="6"></span><span>6. Широкая рампа и воронка</span><span class="num muted">43%</span></a></li><li><a href="#step-7"><span class="dot" data-dot="7"></span><span>7. Узкая рампа, капот и стенки дорожки</span><span class="num muted">51%</span></a></li><li><a href="#step-8"><span class="dot" data-dot="8"></span><span>8. Конвейер R1–R3</span><span class="num muted">60%</span></a></li><li><a href="#step-9"><span class="dot" data-dot="9"></span><span>9. Интейк FR и его мотор</span><span class="num muted">67%</span></a></li><li><a href="#step-10"><span class="dot" data-dot="10"></span><span>10. Мотор конвейера</span><span class="num muted">70%</span></a></li><li><a href="#step-11"><span class="dot" data-dot="11"></span><span>11. Флайвил и его мотор</span><span class="num muted">77%</span></a></li><li><a href="#step-12"><span class="dot" data-dot="12"></span><span>12. Шлюз (gate)</span><span class="num muted">82%</span></a></li><li><a href="#step-13"><span class="dot" data-dot="13"></span><span>13. Электроника</span><span class="num muted">88%</span></a></li><li><a href="#step-14"><span class="dot" data-dot="14"></span><span>14. Проводка</span><span class="num muted">94%</span></a></li><li><a href="#step-15"><span class="dot" data-dot="15"></span><span>15. Таблички номера, загрузка, финальная проверка</span><span class="num muted">100%</span></a></li></ul></li>
+    <li><a href="#wiring">Проводка и порты</a></li>
+    <li><a href="#code">Программа</a></li>
+    <li><a href="#inspect">Чек-лист инспекции</a></li>
+    <li><a href="#tune">Настройка на поле</a></li>
+    <li><a href="#files">Файлы проекта</a></li>
+  </ul></details>
+</nav>
+
+<main>
+<section id="viewer" aria-label="3D-модель">
+  <h2>3D-модель</h2>
+  <p class="prose muted">Крутите мышью или пальцем, колесо или щипок — масштаб. Ползунок показывает робота на любом шаге сборки, текущий шаг подсвечен синим.</p>
+  <div class="viewer" id="viewerBox">
+    <img class="fallback" id="fallback" src="img/hero_iso.jpg" alt="Робот ШМЕЛЬ, изометрия" width="1000" height="720">
+    <canvas id="cv" aria-label="Интерактивная 3D-модель робота"></canvas>
+    <div class="loading" id="loading">Загрузка модели…</div>
+  </div>
+  <div class="vbar" role="group" aria-label="Вид">
+    <button class="btn" data-view="iso" aria-pressed="true" type="button">Изометрия</button>
+    <button class="btn" data-view="side" type="button">Сбоку</button>
+    <button class="btn" data-view="top" type="button">Сверху</button>
+    <button class="btn" data-view="front" type="button">Спереди</button>
+    <button class="btn" data-view="rear" type="button">Сзади</button>
+    <button class="btn" id="tCut" aria-pressed="false" type="button">Разрез по центру</button>
+    <button class="btn" id="tPlates" aria-pressed="false" type="button">Скрыть пластины</button>
+    <button class="btn" id="tHl" aria-pressed="true" type="button">Подсветка шага</button>
+  </div>
+  <div class="vstep">
+    <input type="range" id="stepRange" min="1" max="15" value="15" aria-label="Шаг сборки">
+    <output id="stepOut" for="stepRange"><b>Шаг 15 из 15 · 100%</b> — готовый робот</output>
+  </div>
+</section>
+
+<section id="how">
+  <h2>Как он играет</h2>
+  <div class="how">
+    <figure style="margin:0"><img src="img/hero_cut.jpg" alt="Разрез робота: путь мяча от интейка к флайвилу" width="1000" height="720" loading="lazy">
+      <figcaption class="muted" style="font-size:.84rem;margin-top:6px">Разрез по центру. Перед справа, 4 POLLEN стоят в дорожке.</figcaption></figure>
+    <div>
+      <p class="prose" style="margin-top:0">Главные очки BIOBUZZ — <b>TIP улья: 20 очков</b> за каждый мяч, заброшенный в поднятую ячейку HIVE. Поэтому ШМЕЛЬ — быстрый «пулемёт» POLLEN: собирает до 4 мячей и выстреливает их по одному.</p>
+      <ol class="path">
+        <li><b>Интейк FR.</b> 6 мягких роликов Gecko 72&nbsp;мм затягивают мяч с пола у переднего края.</li>
+        <li><b>Рампа 26.6°.</b> Поликарбонатная дорожка поднимается назад, воронка собирает мячи в одну линию.</li>
+        <li><b>Конвейер R1–R3.</b> Ролики Gecko 48&nbsp;мм на ремнях GT2 толкают мяч вверх. Зоны захвата роликов перекрываются, мёртвых мест нет.</li>
+        <li><b>Шлюз.</b> Палец на серве держит мяч №1 в 3,6&nbsp;мм от флайвила. Одно нажатие — один мяч.</li>
+        <li><b>Флайвил + капот.</b> Колёса Gecko 96&nbsp;мм со стальными маховиками на моторе 6000&nbsp;об/мин. Мяч проходит по капоту R109 и вылетает <b>назад-вверх под 60°</b>.</li>
+        <li><b>Limelight 3A</b> сзади видит AprilTag 36h11 на ячейках (ID 30–45) и наводит робота.</li>
+      </ol>
+      <p class="prose muted" style="font-size:.92rem">Вмещает ровно 4 мяча: после 4-го на рампе остаётся 20&nbsp;мм, а мячу нужно 71. Пятому физически негде встать, так что лимит G407 соблюдён конструкцией. NECTAR (91&nbsp;мм) робот не стреляет, а выталкивает реверсом интейка в GARDEN (1 очко). PARK и LEAVE дают ещё 5 + 3 очка.</p>
+    </div>
+  </div>
+  <div class="dims">
+    <figure><img src="img/view_side.jpg" alt="Вид сбоку" loading="lazy" width="1000" height="720"><figcaption>Сбоку: длина <b>444&nbsp;мм</b>, высота <b>308&nbsp;мм</b></figcaption></figure>
+    <figure><img src="img/view_top.jpg" alt="Вид сверху" loading="lazy" width="1000" height="720"><figcaption>Сверху: ширина <b>454&nbsp;мм</b> по колёсам</figcaption></figure>
+    <figure><img src="img/view_rear.jpg" alt="Вид сзади" loading="lazy" width="1000" height="720"><figcaption>Сзади: капот, флайвил, камера</figcaption></figure>
+  </div>
+</section>
+
+<section id="rules">
+  <h2>Соответствие правилам</h2>
+  <p class="prose">Проверено скриптом <code>cad/check_rules.py</code> на самой модели: габариты по всем деталям, моторы и сервы, разрешённые артикулы, таблички. Плюс автоматический поиск пересечений деталей. Источник правил — <a href="https://ftc-resources.firstinspires.org/ftc/game/cm-html" target="_blank" rel="noopener">2026–27 Competition Manual (BIOBUZZ)</a>, раздел 12.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Правило</th><th>Что проверяем</th><th class="num">У нас</th><th class="num">Лимит</th><th>Итог</th></tr></thead>
+    <tbody><tr><td><code>R102</code></td><td>Ширина в стартовой конфигурации</td><td class="num">454.3 мм (17.89&quot;)</td><td class="num muted">≤ 457.2 мм (18&quot;)</td><td><span class="chip ok">соответствует</span></td></tr><tr><td><code>R102</code></td><td>Длина в стартовой конфигурации</td><td class="num">444.4 мм (17.50&quot;)</td><td class="num muted">≤ 457.2 мм (18&quot;)</td><td><span class="chip ok">соответствует</span></td></tr><tr><td><code>R102</code></td><td>Высота в стартовой конфигурации</td><td class="num">308.0 мм (12.13&quot;)</td><td class="num muted">≤ 457.2 мм (18&quot;)</td><td><span class="chip ok">соответствует</span></td></tr><tr><td><code>R105</code></td><td>Раскрытие в матче (подвижных выдвижных узлов нет — габарит тот же)</td><td class="num">454 x 444 x 308 мм</td><td class="num muted">≤ 457.2 x 609.6 x 736.6 мм (18x24x29&quot;)</td><td><span class="chip ok">соответствует</span></td></tr><tr><td><code>—</code></td><td>Ничего не ниже поверхности поля</td><td class="num">0.0 мм</td><td class="num muted">≥ 0</td><td><span class="chip ok">соответствует</span></td></tr><tr><td><code>R503</code></td><td>Количество моторов</td><td class="num">7</td><td class="num muted">≤ 8</td><td><span class="chip ok">соответствует</span></td></tr><tr><td><code>R503</code></td><td>Количество серв</td><td class="num">1</td><td class="num muted">≤ 8</td><td><span class="chip ok">соответствует</span></td></tr><tr><td><code>R501</code></td><td>Только разрешённые моторы (goBILDA 5203 Yellow Jacket)</td><td class="num">5203-2402-0001, 5203-2402-0014, 5203-2402-0019</td><td class="num muted">Table 12-1</td><td><span class="chip ok">соответствует</span></td></tr><tr><td><code>R502</code></td><td>Только разрешённые сервы (goBILDA 2000 Dual Mode)</td><td class="num">2000-0025-0003</td><td class="num muted">Table 12-2</td><td><span class="chip ok">соответствует</span></td></tr><tr><td><code>R601</code></td><td>Ровно 1 основной аккумулятор 12 В NiMH из списка</td><td class="num">3100-0012-0020</td><td class="num muted">Table 12-4</td><td><span class="chip ok">соответствует</span></td></tr><tr><td><code>R603</code></td><td>Ровно 1 главный выключатель из списка, доступен, вдали от механизмов</td><td class="num">3103-0005-0001</td><td class="num muted">Table 12-5</td><td><span class="chip ok">соответствует</span></td></tr><tr><td><code>R701</code></td><td>1 Control Hub + не более 1 Expansion Hub</td><td class="num">CH=1, EH=1</td><td class="num muted">R701</td><td><span class="chip ok">соответствует</span></td></tr><tr><td><code>R401</code></td><td>Таблички номера: ≥2 шт, на противоположных сторонах (180° ≥ 90°), ≥ 6.5&quot; x 2.5&quot;</td><td class="num">2 шт, 165 x 64 мм</td><td class="num muted">≥ 165.1 x 63.5 мм</td><td><span class="chip ok">соответствует</span></td></tr><tr><td><code>G407</code></td><td>Вместимость: ровно 4 POLLEN (5-му нет места на рампе)</td><td class="num">4 шт, свободно 20 мм &lt; 71 мм</td><td class="num muted">≤ 4 элементов</td><td><span class="chip ok">соответствует</span></td></tr><tr><td><code>R801</code></td><td>Нет пневматики/вакуума/накопителей давления</td><td class="num">нет</td><td class="num muted">запрещено</td><td><span class="chip ok">соответствует</span></td></tr><tr><td><code>R203</code></td><td>Мячи извлекаются при выключенном роботе (шлюз и ролики проворачиваются руками)</td><td class="num">да</td><td class="num muted">R203</td><td><span class="chip ok">соответствует</span></td></tr><tr><td><code>CAD</code></td><td>Нет недопустимых пересечений деталей</td><td class="num">0 пересечений</td><td class="num muted">0</td><td><span class="chip ok">соответствует</span></td></tr></tbody></table></div>
+  <p class="muted" style="font-size:.86rem">Предзагруженные POLLEN могут выходить за стартовый куб (R102), но у ШМЕЛЯ они и так внутри. Веса правила не ограничивают (R104); оценка массы робота — около 10&nbsp;кг.</p>
+</section>
+
+<section id="bom">
+  <h2>Что купить</h2>
+  <div class="total"><div><span class="muted">Итого</span><br><b>$2&nbsp;837</b></div><div><span class="muted">Без пульта Driver Hub</span><br><b>$2&nbsp;547</b></div>
+    <p class="muted" style="margin:0;max-width:52ch;font-size:.88rem">Цены — снимок goBILDA.com и revrobotics.com, ноябрь 2026, без доставки и налогов. Если у команды уже есть Control Hub, Expansion Hub и пульт, это −$925.</p></div>
+  <h3 class="bom-h">Шасси (готовый набор) <span class="muted num">$699.99</span></h3><div class="tbl"><table class="bom"><thead><tr><th>Деталь</th><th>Артикул</th><th class="num">Нужно</th><th class="num">Купить</th><th class="num">Сумма</th></tr></thead><tbody><tr><td><a href="https://www.gobilda.com/search.php?search_query=3209-0001-0007" target="_blank" rel="noopener">Strafer® Chassis Kit (104mm GripForce™ Mecanum Wheels)</a><div class="why">шасси mecanum: 2 рамы 432 мм, 2 поперечины 264 мм, 4 мотора 312 об/мин, колёса 104 мм, крепёж</div></td><td><code>3209-0001-0007</code><div class="why">goBILDA</div></td><td class="num">1</td><td class="num">1</td><td class="num">$699.99</td></tr></tbody></table></div><h3 class="bom-h">Конструкция <span class="muted num">$153.17</span></h3><div class="tbl"><table class="bom"><thead><tr><th>Деталь</th><th>Артикул</th><th class="num">Нужно</th><th class="num">Купить</th><th class="num">Сумма</th></tr></thead><tbody><tr><td><a href="https://www.gobilda.com/1116-series-grid-plate-29-x-53-hole-232-x-424mm/" target="_blank" rel="noopener">1116 Series Grid Plate (29 x 53 Hole, 232 x 424mm)</a><div class="why">левая и правая боковые пластины (сверлим 13 отверстий Ø14 по шаблону)</div></td><td><code>1116-0232-0424</code><div class="why">goBILDA</div></td><td class="num">2</td><td class="num">2</td><td class="num">$59.98</td></tr><tr><td><a href="https://www.gobilda.com/clear-polycarbonate-grid-plate-1-5mm-thickness-5-x-44-hole-40-x-352mm/" target="_blank" rel="noopener">Clear Polycarbonate Grid Plate (1.5mm Thickness, 5 x 44 Hole, 40 x 352mm)</a><div class="why">стенки дорожки (192 мм) + стенки воронки (~133 мм) — из каждой полосы по одной</div></td><td><code>1117-0040-0352</code><div class="why">goBILDA</div></td><td class="num">2</td><td class="num">2</td><td class="num">$7.98</td></tr><tr><td><a href="https://www.gobilda.com/clear-polycarbonate-grid-plate-1-5mm-thickness-11-x-44-hole-88-x-352mm/" target="_blank" rel="noopener">Clear Polycarbonate Grid Plate (1.5mm Thickness, 11 x 44 Hole, 88 x 352mm)</a><div class="why">узкая рампа + капот одной полосой (~262 мм, изгиб R109)</div></td><td><code>1117-0088-0352</code><div class="why">goBILDA</div></td><td class="num">1</td><td class="num">1</td><td class="num">$6.99</td></tr><tr><td><a href="https://www.gobilda.com/clear-polycarbonate-grid-plate-1-5mm-thickness-27-x-44-hole-216-x-352mm/" target="_blank" rel="noopener">Clear Polycarbonate Grid Plate (1.5mm Thickness, 27 x 44 Hole, 216 x 352mm)</a><div class="why">широкая нижняя рампа (отрезать ~124 мм)</div></td><td><code>1117-0216-0352</code><div class="why">goBILDA</div></td><td class="num">1</td><td class="num">1</td><td class="num">$11.99</td></tr><tr><td><a href="https://www.gobilda.com/1204-series-gusseted-angle-mount-1-2-2-pack/" target="_blank" rel="noopener">1204 Series Gusseted Angle Mount (1-2) - 2 Pack</a><div class="why">уголки: пластина → рама, 4 на сторону</div></td><td><code>1204-0001-0002</code><div class="why">goBILDA</div></td><td class="num">8</td><td class="num">4 уп. по 2</td><td class="num">$19.96</td></tr><tr><td><a href="https://www.gobilda.com/1501-series-m4-x-0-7mm-standoff-6mm-od-24mm-length-4-pack/" target="_blank" rel="noopener">1501 Series M4 x 0.7mm Standoff (6mm OD, 24mm Length) - 4 Pack</a><div class="why">4 стойки M4 24 мм для табличек номера</div></td><td><code>1501-0006-0240</code><div class="why">goBILDA</div></td><td class="num">4</td><td class="num">1 уп. по 4</td><td class="num">$3.69</td></tr><tr><td><a href="https://www.gobilda.com/1516-series-8mm-rex-standoff-m4-x-0-7mm-threads-264mm-length-4-pack/" target="_blank" rel="noopener">1516 Series 8mm REX® Standoff (M4 x 0.7mm Threads, 264mm Length) - 4 Pack</a><div class="why">7 стяжек 264 мм между пластинами (опоры рампы, капот, серва, верх)</div></td><td><code>1516-4008-2640</code><div class="why">goBILDA</div></td><td class="num">7</td><td class="num">2 уп. по 4</td><td class="num">$42.58</td></tr></tbody></table></div><h3 class="bom-h">Валы, ролики, ремни <span class="muted num">$452.13</span></h3><div class="tbl"><table class="bom"><thead><tr><th>Деталь</th><th>Артикул</th><th class="num">Нужно</th><th class="num">Купить</th><th class="num">Сумма</th></tr></thead><tbody><tr><td><a href="https://www.gobilda.com/1309-series-sonic-hub-8mm-rex-bore/" target="_blank" rel="noopener">1309 Series Sonic Hub (8mm REX® Bore)</a><div class="why">10 ступиц: 6 на FR, 2 на Gecko Ø96, 2 на маховики</div></td><td><code>1309-0016-4008</code><div class="why">goBILDA</div></td><td class="num">10</td><td class="num">10</td><td class="num">$79.90</td></tr><tr><td><a href="https://www.gobilda.com/1611-series-flanged-ball-bearing-8mm-rex-id-x-14mm-od-5mm-thickness-2-pack/" target="_blank" rel="noopener">1611 Series Flanged Ball Bearing (8mm REX® ID x 14mm OD, 5mm Thickness) - 2 Pack</a><div class="why">10 фланцевых подшипников в рассверленные отверстия</div></td><td><code>1611-0514-4008</code><div class="why">goBILDA</div></td><td class="num">10</td><td class="num">5 уп. по 2</td><td class="num">$29.95</td></tr><tr><td><a href="https://www.gobilda.com/1906-series-lightweight-servo-hub-25-tooth-spline-32mm-diameter/" target="_blank" rel="noopener">1906 Series Low-Profile Servo Hub (25 Tooth Spline, 32mm Diameter)</a><div class="why">ступица на серву шлюза (к ней крепится палец)</div></td><td><code>1906-0025-0032</code><div class="why">goBILDA</div></td><td class="num">1</td><td class="num">1</td><td class="num">$4.99</td></tr><tr><td><a href="https://www.gobilda.com/8mm-rex-shaft-with-e-clip-stainless-steel-312mm-length/" target="_blank" rel="noopener">8mm REX® Shaft with E-Clip (Stainless Steel, 312mm Length)</a><div class="why">5 валов: FR, R1, R2, R3, флайвил</div></td><td><code>2106-4008-3120</code><div class="why">goBILDA</div></td><td class="num">5</td><td class="num">5</td><td class="num">$52.95</td></tr><tr><td><a href="https://www.gobilda.com/polycarbonate-clamping-collar-8mm-rex-bore-4-pack/" target="_blank" rel="noopener">Polycarbonate Clamping Collar (8mm REX® Bore) - 4 Pack</a><div class="why">11 стопорных колец для роликов Ø48</div></td><td><code>2923-1024-4008</code><div class="why">goBILDA</div></td><td class="num">11</td><td class="num">3 уп. по 4</td><td class="num">$14.97</td></tr><tr><td><a href="https://www.gobilda.com/2mm-pitch-gt2-pinion-timing-pulley-8mm-rex-bore-20-tooth/" target="_blank" rel="noopener">2mm Pitch GT2 Pinion Timing Pulley (8mm REX® Bore, 20 Tooth)</a><div class="why">10 шкивов GT2 20T</div></td><td><code>3422-4008-0020</code><div class="why">goBILDA</div></td><td class="num">10</td><td class="num">10</td><td class="num">$79.90</td></tr><tr><td><a href="https://www.gobilda.com/2mm-pitch-gt2-timing-belt-6mm-width-184mm-pitch-length-92-tooth/" target="_blank" rel="noopener">2mm Pitch GT2 Timing Belt (6mm Width, 184mm Pitch Length, 92 Tooth)</a><div class="why">ремни R1–R2 и R2–R3 (межосевое 71.55 мм)</div></td><td><code>3423-0006-0184</code><div class="why">goBILDA</div></td><td class="num">2</td><td class="num">2</td><td class="num">$6.38</td></tr><tr><td><a href="https://www.gobilda.com/2mm-pitch-gt2-timing-belt-6mm-width-232mm-pitch-length-116-tooth/" target="_blank" rel="noopener">2mm Pitch GT2 Timing Belt (6mm Width, 232mm Pitch Length, 116 Tooth)</a><div class="why">ремень мотор→флайвил (межосевое 96 мм)</div></td><td><code>3423-0006-0232</code><div class="why">goBILDA</div></td><td class="num">1</td><td class="num">1</td><td class="num">$4.09</td></tr><tr><td><a href="https://www.gobilda.com/2mm-pitch-gt2-timing-belt-6mm-width-264mm-pitch-length-132-tooth/" target="_blank" rel="noopener">2mm Pitch GT2 Timing Belt (6mm Width, 264mm Pitch Length, 132 Tooth)</a><div class="why">ремни мотор→FR и мотор→R1 (межосевое 112 мм)</div></td><td><code>3423-0006-0264</code><div class="why">goBILDA</div></td><td class="num">2</td><td class="num">2</td><td class="num">$9.18</td></tr><tr><td><a href="https://www.gobilda.com/gripforce-gecko-wheel-14mm-bore-96mm-diameter-30a-durometer/" target="_blank" rel="noopener">GripForce Gecko™ Wheel (14mm Bore, 96mm Diameter, 30A Durometer)</a><div class="why">2 колеса флайвила Ø96</div></td><td><code>3613-0014-0096</code><div class="why">goBILDA</div></td><td class="num">2</td><td class="num">2</td><td class="num">$19.98</td></tr><tr><td><a href="https://www.gobilda.com/gripforce-gecko-wheel-8mm-rex-bore-48mm-diameter-30a-durometer/" target="_blank" rel="noopener">GripForce Gecko™ Wheel (8mm REX® Bore, 48mm Diameter, 30A Durometer)</a><div class="why">8 роликов конвейера Ø48 (посадка прямо на вал REX)</div></td><td><code>3613-4008-0048</code><div class="why">goBILDA</div></td><td class="num">8</td><td class="num">8</td><td class="num">$63.92</td></tr><tr><td><a href="https://www.gobilda.com/steel-flywheel-82mm-diameter-152g-1651-g-cm/" target="_blank" rel="noopener">Steel Flywheel (82mm Diameter, 152g, 1651 g·cm²)</a><div class="why">2 стальных маховика 82 мм — стабильная скорость выстрела</div></td><td><code>3628-0032-0082</code><div class="why">goBILDA</div></td><td class="num">2</td><td class="num">2</td><td class="num">$31.98</td></tr><tr><td><a href="https://www.gobilda.com/gripforce-gecko-wheel-14mm-bore-72mm-diameter-15a-durometer/" target="_blank" rel="noopener">GripForce Gecko™ Wheel (14mm Bore, 72mm Diameter, 15A Durometer)</a><div class="why">6 мягких роликов интейка Ø72 (15A)</div></td><td><code>3632-0014-0072</code><div class="why">goBILDA</div></td><td class="num">6</td><td class="num">6</td><td class="num">$53.94</td></tr></tbody></table></div><h3 class="bom-h">Моторы и серва <span class="muted num">$201.96</span></h3><div class="tbl"><table class="bom"><thead><tr><th>Деталь</th><th>Артикул</th><th class="num">Нужно</th><th class="num">Купить</th><th class="num">Сумма</th></tr></thead><tbody><tr><td><a href="https://www.gobilda.com/2000-series-dual-mode-servo-25-3-speed/" target="_blank" rel="noopener">2000 Series Dual Mode Servo (25-3, Speed)</a><div class="why">серва шлюза (скоростная)</div></td><td><code>2000-0025-0003</code><div class="why">goBILDA</div></td><td class="num">1</td><td class="num">1</td><td class="num">$36.99</td></tr><tr><td><a href="https://www.gobilda.com/5203-series-yellow-jacket-motor-1-1-ratio-24mm-length-8mm-rex-shaft-6000-rpm-3-3-5v-encoder/" target="_blank" rel="noopener">5203 Series Yellow Jacket Motor (1:1 Ratio, 24mm Length 8mm REX® Shaft, 6000 RPM, 3.3 - 5V Encoder)</a><div class="why">мотор флайвила (6000 об/мин, 1:1)</div></td><td><code>5203-2402-0001</code><div class="why">goBILDA</div></td><td class="num">1</td><td class="num">1</td><td class="num">$54.99</td></tr><tr><td><a href="https://www.gobilda.com/5203-series-yellow-jacket-planetary-gear-motor-13-7-1-ratio-24mm-length-8mm-rex-shaft-435-rpm-3-3-5v-encoder/" target="_blank" rel="noopener">5203 Series Yellow Jacket Planetary Gear Motor (13.7:1 Ratio, 24mm Length 8mm REX® Shaft, 435 RPM, 3.3 - 5V Encoder)</a><div class="why">мотор интейка и мотор конвейера (435 об/мин)</div></td><td><code>5203-2402-0014</code><div class="why">goBILDA</div></td><td class="num">2</td><td class="num">2</td><td class="num">$109.98</td></tr></tbody></table></div><h3 class="bom-h">Электроника и датчики <span class="muted num">$959.73</span></h3><div class="tbl"><table class="bom"><thead><tr><th>Деталь</th><th>Артикул</th><th class="num">Нужно</th><th class="num">Купить</th><th class="num">Сумма</th></tr></thead><tbody><tr><td><a href="https://www.gobilda.com/search.php?search_query=3100-0012-0020" target="_blank" rel="noopener">12V NiMH Nested Battery (3000mAh, MH-FC XT30 Connector)</a><div class="why">аккумулятор 12 В 3000 мА·ч (разрешён R601)</div></td><td><code>3100-0012-0020</code><div class="why">goBILDA</div></td><td class="num">1</td><td class="num">1</td><td class="num">$64.99</td></tr><tr><td><a href="https://www.gobilda.com/floodgate-power-switch-xt30-current-sensing/" target="_blank" rel="noopener">Floodgate Power Switch (XT30, Current Sensing)</a><div class="why">главный выключатель (разрешён R603)</div></td><td><code>3103-0005-0001</code><div class="why">goBILDA</div></td><td class="num">1</td><td class="num">1</td><td class="num">$34.99</td></tr><tr><td><a href="https://www.gobilda.com/limelight-3a-smart-camera/" target="_blank" rel="noopener">Limelight 3A Smart Camera</a><div class="why">камера Limelight 3A (AprilTag 36h11 на CELL — наведение)</div></td><td><code>3122-0002-0001</code><div class="why">goBILDA</div></td><td class="num">1</td><td class="num">1</td><td class="num">$189.00</td></tr><tr><td><a href="https://www.revrobotics.com/rev-31-1153/" target="_blank" rel="noopener">REV Expansion Hub</a><div class="why">второй хаб (интейк, конвейер, флайвил)</div></td><td><code>REV-31-1153</code><div class="why">REV Robotics</div></td><td class="num">1</td><td class="num">1</td><td class="num">$275.00</td></tr><tr><td><a href="https://www.revrobotics.com/rev-31-1557/" target="_blank" rel="noopener">REV Color Sensor V3</a><div class="why">датчик цвета: счёт POLLEN и отличие от NECTAR</div></td><td><code>REV-31-1557</code><div class="why">REV Robotics</div></td><td class="num">1</td><td class="num">1</td><td class="num">$20.75</td></tr><tr><td><a href="https://www.revrobotics.com/rev-31-1595/" target="_blank" rel="noopener">REV Control Hub</a><div class="why">главный контроллер (4 мотора шасси + серва + датчики)</div></td><td><code>REV-31-1595</code><div class="why">REV Robotics</div></td><td class="num">1</td><td class="num">1</td><td class="num">$375.00</td></tr></tbody></table></div><h3 class="bom-h">Кабели и питание <span class="muted num">$39.90</span></h3><div class="tbl"><table class="bom"><thead><tr><th>Деталь</th><th>Артикул</th><th class="num">Нужно</th><th class="num">Купить</th><th class="num">Сумма</th></tr></thead><tbody><tr><td><a href="https://www.gobilda.com/20a-atm-series-mini-blade-fuse-4-pack/" target="_blank" rel="noopener">20A ATM Series Mini Blade Fuse - 4 Pack</a><div class="why">запасные предохранители 20 A ATM</div></td><td><code>3121-0001-0020</code><div class="why">goBILDA</div></td><td class="num">1</td><td class="num">1 уп. по 4</td><td class="num">$3.99</td></tr><tr><td><a href="https://www.gobilda.com/search.php?search_query=3801-0613-0100" target="_blank" rel="noopener">2-Pos JST VH [MH-FC] to 3.5mm Bullet [MH-FC] Adaptor (100mm Length)</a><div class="why">переходник мотор (пули 3.5) → порт хаба JST VH; 4 уже в наборе Strafer</div></td><td><code>3801-0613-0100</code><div class="why">goBILDA</div></td><td class="num">3</td><td class="num">3</td><td class="num">$11.97</td></tr><tr><td><a href="https://www.gobilda.com/search.php?search_query=3801-0709-0600" target="_blank" rel="noopener">4-Pos JST PH [MH-FC] to 4-Pos JST XH [MH-FC] Adaptor (600mm Length)</a><div class="why">кабель энкодера; 4 уже в наборе Strafer</div></td><td><code>3801-0709-0600</code><div class="why">goBILDA</div></td><td class="num">3</td><td class="num">3</td><td class="num">$8.97</td></tr><tr><td><a href="https://www.gobilda.com/search.php?search_query=3802-0102-0300" target="_blank" rel="noopener">XT30 Extension (FH-MC to MH-FC, 300mm Length)</a><div class="why">удлинитель XT30 от аккумулятора к выключателю</div></td><td><code>3802-0102-0300</code><div class="why">goBILDA</div></td><td class="num">1</td><td class="num">1</td><td class="num">$4.99</td></tr><tr><td><a href="https://www.gobilda.com/search.php?search_query=3802-1718-0300" target="_blank" rel="noopener">Servo Extension (3-Pos TJC8, MH-FC to FH-MC, 300mm Length)</a><div class="why">удлинитель провода сервы</div></td><td><code>3802-1718-0300</code><div class="why">goBILDA</div></td><td class="num">1</td><td class="num">1</td><td class="num">$4.99</td></tr><tr><td><a href="https://www.gobilda.com/search.php?search_query=3805-0102-0150" target="_blank" rel="noopener">XT30 Y-Harness (Single FH-MC XT30 to Dual MH-FC XT30, 150mm Length)</a><div class="why">Y-разветвитель XT30 после выключателя → CH и EH</div></td><td><code>3805-0102-0150</code><div class="why">goBILDA</div></td><td class="num">1</td><td class="num">1</td><td class="num">$4.99</td></tr></tbody></table></div><h3 class="bom-h">Крепёж <span class="muted num">$40.29</span></h3><div class="tbl"><table class="bom"><thead><tr><th>Деталь</th><th>Артикул</th><th class="num">Нужно</th><th class="num">Купить</th><th class="num">Сумма</th></tr></thead><tbody><tr><td><a href="https://www.gobilda.com/search.php?search_query=2800-0004-0030" target="_blank" rel="noopener">M4 x 0.7mm Zinc-Plated Socket Head Screw (30mm Length) - 25 Pack</a><div class="why">винты M4×30 (Gecko → ступица)</div></td><td><code>2800-0004-0030</code><div class="why">goBILDA</div></td><td class="num">32</td><td class="num">2 уп. по 25</td><td class="num">$8.58</td></tr><tr><td><a href="https://www.gobilda.com/2811-series-zinc-plated-steel-hex-nut-m4-x-0-7mm-7mm-hex-25-pack/" target="_blank" rel="noopener">2811 Series Zinc-Plated Steel Hex Nut (M4 x 0.7mm, 7mm Hex) - 25 Pack</a><div class="why">гайки M4 (под ключ 7 мм)</div></td><td><code>2811-0004-0007</code><div class="why">goBILDA</div></td><td class="num">58</td><td class="num">3 уп. по 25</td><td class="num">$7.47</td></tr><tr><td><a href="https://www.gobilda.com/search.php?search_query=2822-0004-0008" target="_blank" rel="noopener">Premium M4 Socket Head Thread-Locking Screw (8mm Length) - 25 Pack</a><div class="why">винты M4×8 с фиксатором</div></td><td><code>2822-0004-0008</code><div class="why">goBILDA</div></td><td class="num">50</td><td class="num">2 уп. по 25</td><td class="num">$7.78</td></tr><tr><td><a href="https://www.gobilda.com/search.php?search_query=2822-0004-0010" target="_blank" rel="noopener">Premium M4 Socket Head Thread-Locking Screw (10mm Length) - 25 Pack</a><div class="why">винты M4×10 с фиксатором</div></td><td><code>2822-0004-0010</code><div class="why">goBILDA</div></td><td class="num">42</td><td class="num">2 уп. по 25</td><td class="num">$8.18</td></tr><tr><td><a href="https://www.gobilda.com/search.php?search_query=2822-0004-0012" target="_blank" rel="noopener">Premium M4 Socket Head Thread-Locking Screw (12mm Length) - 25 Pack</a><div class="why">винты M4×12 с фиксатором</div></td><td><code>2822-0004-0012</code><div class="why">goBILDA</div></td><td class="num">8</td><td class="num">1 уп. по 25</td><td class="num">$4.29</td></tr><tr><td><a href="https://www.gobilda.com/gobilda-hook-loop-cinch-strap-20mm-width-x-250mm-length-4-pack/" target="_blank" rel="noopener">goBILDA® Hook &amp; Loop Cinch-Strap (20mm Width x 250mm Length) - 4 Pack</a><div class="why">ремешки-липучки (аккумулятор, кабели)</div></td><td><code>2909-0102-0250</code><div class="why">goBILDA</div></td><td class="num">4</td><td class="num">1 уп. по 4</td><td class="num">$3.99</td></tr></tbody></table></div><h3 class="bom-h">Пульт и зарядка <span class="muted num">$289.99</span></h3><div class="tbl"><table class="bom"><thead><tr><th>Деталь</th><th>Артикул</th><th class="num">Нужно</th><th class="num">Купить</th><th class="num">Сумма</th></tr></thead><tbody><tr><td><a href="https://www.gobilda.com/battery-charger-nicad-nimh-12-1/" target="_blank" rel="noopener">12V Battery Charger (NiCad/NiMH, XT30 Connector)</a><div class="why">зарядное 12 В NiMH (XT30)</div></td><td><code>3101-0012-0001</code><div class="why">goBILDA</div></td><td class="num">1</td><td class="num">1</td><td class="num">$14.99</td></tr><tr><td><a href="https://www.revrobotics.com/rev-31-1596/" target="_blank" rel="noopener">REV Driver Hub (пульт)</a><div class="why">пульт водителя (Driver Station)</div></td><td><code>REV-31-1596</code><div class="why">REV Robotics</div></td><td class="num">1</td><td class="num">1</td><td class="num">$275.00</td></tr></tbody></table></div>
+  <h3 class="bom-h">Печатные детали (PETG или ABS, 4 стенки, заполнение 40%)</h3>
+  <div class="tbl"><table><thead><tr><th>Деталь</th><th class="num">Шт</th><th>Зачем</th><th>Файл</th></tr></thead><tbody><tr><td>Ребро капота</td><td class="num">2</td><td>держит изогнутый капот на 2 стяжках</td><td><code>hood-rib.stl</code></td></tr><tr><td>Держатель губы рампы</td><td class="num">2</td><td>крепит широкую рампу к раме</td><td><code>lip-hanger.stl</code></td></tr><tr><td>Палец шлюза</td><td class="num">1</td><td>держит мяч №1 перед флайвилом</td><td><code>gate-finger.stl</code></td></tr><tr><td>Крепление сервы шлюза</td><td class="num">1</td><td>на стяжку REX под рампой</td><td><code>servo-mount.stl</code></td></tr><tr><td>Кронштейн Limelight</td><td class="num">1</td><td>камера смотрит назад-вверх 20°</td><td><code>ll-mount.stl</code></td></tr><tr><td>Табличка номера</td><td class="num">4</td><td>2 красные + 2 синие, цифры белые 57 мм</td><td><code>sign.stl</code></td></tr><tr><td>Клипса стенки дорожки</td><td class="num">10</td><td>стенки дорожки/воронки → рампа</td><td><code>chute-clip.stl</code></td></tr></tbody></table></div>
+  <div class="grid2" style="margin-top:16px">
+    <div class="card"><h3>Инструменты</h3><ul class="tight" style="margin-top:8px">
+      <li>Шестигранники 2,5 и 3&nbsp;мм (лучше Т-ручка 3&nbsp;мм), ключ 7&nbsp;мм под гайки M4</li>
+      <li>Дрель + ступенчатое сверло 4–20&nbsp;мм (или сверло 14&nbsp;мм), кернер, зенковка</li>
+      <li>Нож для пластика, лобзик или ножовка, напильник, наждачка</li>
+      <li>Строительный фен (по желанию, для изгиба капота)</li>
+      <li>Штангенциркуль, линейка, маркер, хомуты-стяжки</li>
+      <li>3D-принтер (≈6 ч печати на все детали)</li>
+      <li>Защитные очки при сверловке</li></ul></div>
+    <div class="card"><h3>Уже есть в наборе Strafer</h3><ul class="tight" style="margin-top:8px">
+      <li>2 U-канала 432&nbsp;мм, 2 U-канала 264&nbsp;мм, 8 блоков Quad Block</li>
+      <li>4 мотора 5203-2402-0019 (312&nbsp;об/мин) с переходниками и кабелями энкодеров</li>
+      <li>4 колеса GripForce mecanum 104&nbsp;мм</li>
+      <li>8 конических шестерён, 4 вала-ступицы, подшипники, шайбы</li>
+      <li>Весь крепёж для шагов 1–3 и ключ 3&nbsp;мм</li></ul></div>
+  </div>
+</section>
+
+<section id="prep">
+  <h2>Подготовка деталей</h2>
+  <div class="grid2">
+    <div class="card"><h3>Резка поликарбоната 1,5&nbsp;мм</h3><ul class="tight" style="margin-top:8px">
+      <li><code>1117-0216-0352</code> → широкая рампа <b>216 × 124&nbsp;мм</b></li>
+      <li><code>1117-0088-0352</code> → узкая рампа и капот <b>88 × 264&nbsp;мм</b>, паз 8 × 30&nbsp;мм</li>
+      <li><code>1117-0040-0352</code> ×2 → из каждой: стенка дорожки <b>192&nbsp;мм</b> + стенка воронки <b>133&nbsp;мм</b></li>
+      <li>Режьте по линиям отверстий сетки: надрез ножом 5–6 раз, затем излом. Кромки зачистите.</li></ul></div>
+    <div class="card"><h3>3D-печать</h3><ul class="tight" style="margin-top:8px">
+      <li>Ребро капота ×2 — плашмя, без поддержек</li>
+      <li>Держатель губы ×2 — полкой вниз</li>
+      <li>Палец шлюза, крепление сервы, кронштейн камеры — по 1</li>
+      <li>Таблички номера ×4 (2 красные + 2 синие), цифры белые — смена филамента или наклейки</li>
+      <li>Клипсы стенок ×10</li></ul></div>
+  </div>
+  <p class="prose" style="margin-top:12px">Сверловка боковых пластин описана в <a href="#step-4">шаге 4</a> вместе с таблицей отверстий и шаблонами 1:1.</p>
+</section>
+
+<section id="build">
+  <h2>Сборка: от 0 до 100%</h2>
+  <p class="prose">15 шагов, ≈10 часов работы. Проценты — доля общего времени сборки. Перед стартом разложите детали по шагам (у каждого шага свой список) и проверьте всё по <a href="#bom">спецификации</a>.</p>
+  <div style="display:grid;gap:20px">
+<article class="step" id="step-1" data-step="1" data-w="8">
+  <header class="step-h">
+    <div class="step-n">Шаг 1</div>
+    <h3>Рама шасси Strafer</h3>
+    <div class="step-meta"><span class="pct">0 → 8%</span><span>≈45&nbsp;мин</span>
+      <label class="done"><input type="checkbox" id="done-1" data-done="1"> готово</label></div>
+    <div class="bar"><i style="left:0%;width:8%"></i></div>
+  </header>
+  <div class="src">Инструкция goBILDA 3209-0001-0007, шаги 1–5</div>
+  <div class="step-body">
+    <div class="step-text">
+      <h4>Детали этого шага</h4><ul class="plist"><li><span class="q">2×</span> <span class="t">U-канал 17 отв., 432 мм</span> <code>1120-0017-0432</code></li><li><span class="q">2×</span> <span class="t">U-канал 10 отв., 264 мм</span> <code>1120-0010-0264</code></li><li><span class="q">4×</span> <span class="t">Quad Block Pattern Mount</span> <code>1201-0043-0002</code></li></ul>
+      <h4>Что делать</h4>
+      <ol class="do"><li>Соберите боковую раму: U-канал 432&nbsp;мм, два вала-ступицы во <b>2-м отверстии от каждого конца</b>, подшипники 8 и 6&nbsp;мм, конические шестерни, шайба 4&nbsp;мм и винт M4×10 (всё из набора). Ориентация шестерни — по рис. 1-A инструкции goBILDA.</li><li>Покачайте вал-ступицу вверх-вниз. Если есть осевой люфт — переставьте шайбу 6&nbsp;мм на другую сторону подшипника 6&nbsp;мм.</li><li>Повторите для второй рамы.</li><li>Поперечина: канал 264&nbsp;мм + 2 блока Quad Block, 8 винтов M4×10. Соберите две.</li><li>Соедините рамы и поперечины 16 винтами M4×8. <b>Одна поперечина — во 2-м отверстии от ЗАДНЕГО края, вторая — в 9-м (центральном).</b> Передняя половина рамы остаётся открытой: там пойдут мячи.</li></ol>
+      <div class="check"><b>Проверка</b><ul><li>Диагонали рамы равны с точностью ±1&nbsp;мм.</li><li>Валы-ступицы вращаются от руки свободно.</li></ul></div>
+      <div class="warn"><b>Внимание.</b> Не путайте перед и зад: открытая половина рамы — это ПЕРЕД (сторона интейка).</div>
+      <button class="show3d" type="button" data-show="1">Показать шаг в 3D</button>
+    </div>
+    <div class="step-imgs"><figure><img src="img/s01a.jpg" alt="Шаг 1: Рама шасси Strafer" loading="lazy" width="1000" height="720"></figure></div>
+  </div>
+  
+</article>
+<article class="step" id="step-2" data-step="2" data-w="12">
+  <header class="step-h">
+    <div class="step-n">Шаг 2</div>
+    <h3>Приводные модули</h3>
+    <div class="step-meta"><span class="pct">8 → 20%</span><span>≈40&nbsp;мин</span>
+      <label class="done"><input type="checkbox" id="done-2" data-done="2"> готово</label></div>
+    <div class="bar"><i style="left:8%;width:12%"></i></div>
+  </header>
+  <div class="src">goBILDA, шаги 6–9</div>
+  <div class="step-body">
+    <div class="step-text">
+      <h4>Детали этого шага</h4><ul class="plist"><li><span class="q">4×</span> <span class="t">Мотор Yellow Jacket 312 об/мин</span> <code>5203-2402-0019</code></li><li><span class="q">8×</span> <span class="t">Коническая шестерня 24T</span> <code>2320-4008-0024</code></li><li><span class="q">4×</span> <span class="t">Вал-ступица колеса</span> <code>2110-0608-0002</code></li></ul>
+      <h4>Что делать</h4>
+      <ol class="do"><li>Прикрутите мотор 5203-2402-0019 к блоку Quad Block 4 винтами M4×10 через сквозные пазы.</li><li>На вал мотора: 2 шайбы 8&nbsp;мм, проставка 8×9&nbsp;мм, коническая шестерня. Затяните зажимной винт шестерни.</li><li>Повторите ×4.</li><li>Установите 4 модуля внутрь рам 16 винтами M4×10. Шестерни должны быть «в фазе»: у одной шестерни пары зажимной винт виден, у другой спрятан (рис. 9-A goBILDA).</li><li>К каждому мотору подключите переходник 3801-0613-0100 и кабель энкодера 3801-0709-0600 (есть в наборе) и уложите провода вдоль рамы.</li></ol>
+      <div class="check"><b>Проверка</b><ul><li>Каждое колёсное гнездо вращается от руки с небольшим люфтом шестерён.</li><li>Если туго — уберите одну шайбу 8&nbsp;мм (шаг 11 goBILDA).</li></ul></div>
+      
+      <button class="show3d" type="button" data-show="2">Показать шаг в 3D</button>
+    </div>
+    <div class="step-imgs"><figure><img src="img/s02a.jpg" alt="Шаг 2: Приводные модули" loading="lazy" width="1000" height="720"></figure><figure><img src="img/s02b.jpg" alt="Шаг 2: Приводные модули" loading="lazy" width="1000" height="720"></figure></div>
+  </div>
+  
+</article>
+<article class="step" id="step-3" data-step="3" data-w="4">
+  <header class="step-h">
+    <div class="step-n">Шаг 3</div>
+    <h3>Колёса mecanum</h3>
+    <div class="step-meta"><span class="pct">20 → 24%</span><span>≈15&nbsp;мин</span>
+      <label class="done"><input type="checkbox" id="done-3" data-done="3"> готово</label></div>
+    <div class="bar"><i style="left:20%;width:4%"></i></div>
+  </header>
+  <div class="src">goBILDA, шаги 10–11</div>
+  <div class="step-body">
+    <div class="step-text">
+      <h4>Детали этого шага</h4><ul class="plist"><li><span class="q">4×</span> <span class="t">Колесо GripForce mecanum 104 мм</span> <code>3625-0202-0104</code></li></ul>
+      <h4>Что делать</h4>
+      <ol class="do"><li>Поставьте 2 правых и 2 левых колеса: 16 шайб 4&nbsp;мм и 16 винтов M4×10.</li><li>Ролики на виде <b>сверху</b> должны складываться в букву «X», лучи которой смотрят от центра робота (рис. 10-B).</li></ol>
+      <div class="check"><b>Проверка</b><ul><li>Габарит шасси по колёсам — 452&nbsp;мм в ширину и 440&nbsp;мм в длину.</li><li>Робот на полу катится ровно вперёд, если толкать рукой.</li></ul></div>
+      <div class="warn"><b>Внимание.</b> Перепутанные колёса — самая частая ошибка: робот не будет ехать боком.</div>
+      <button class="show3d" type="button" data-show="3">Показать шаг в 3D</button>
+    </div>
+    <div class="step-imgs"><figure><img src="img/s03a.jpg" alt="Шаг 3: Колёса mecanum" loading="lazy" width="1000" height="720"></figure></div>
+  </div>
+  
+</article>
+<article class="step" id="step-4" data-step="4" data-w="8">
+  <header class="step-h">
+    <div class="step-n">Шаг 4</div>
+    <h3>Боковые пластины: сверловка и подшипники</h3>
+    <div class="step-meta"><span class="pct">24 → 32%</span><span>≈60&nbsp;мин</span>
+      <label class="done"><input type="checkbox" id="done-4" data-done="4"> готово</label></div>
+    <div class="bar"><i style="left:24%;width:8%"></i></div>
+  </header>
+  
+  <div class="step-body">
+    <div class="step-text">
+      <h4>Детали этого шага</h4><ul class="plist"><li><span class="q">2×</span> <span class="t">1116 Series Grid Plate (29 x 53 Hole, 232 x 424mm)</span> <code>1116-0232-0424</code></li><li><span class="q">10×</span> <span class="t">1611 Series Flanged Ball Bearing (8mm REX® ID x 14mm OD, 5mm Thickness) - 2 Pack</span> <code>1611-0514-4008</code></li></ul>
+      <h4>Что делать</h4>
+      <ol class="do"><li>Распечатайте шаблоны 1:1 (лист A3). Проверьте линейку 100&nbsp;мм на распечатке. Можно и без шаблона — отсчитайте отверстия по таблице ниже: <b>столбец — от заднего края пластины, ряд — снизу</b>.</li><li>Подпишите пластины маркером: «Л», «П» и стрелку «ПЕРЕД». Отметьте 6 отверстий на левой и 7 на правой.</li><li>Рассверлите отмеченные отверстия сетки до Ø14&nbsp;мм ступенчатым сверлом, подложив деревянный брусок. Снимите заусенцы с обеих сторон.</li><li>Вставьте фланцевые подшипники 1611-0514-4008 в отверстия FR, R1, R2, R3 и флайвила, <b>фланцем наружу</b> (по 5 на пластину). В отверстия моторов подшипники НЕ ставятся.</li></ol>
+      <div class="check"><b>Проверка</b><ul><li>Наложите шаблон снова — все 13 отверстий совпадают.</li><li>Подшипники сидят плотно, без люфта.</li></ul></div>
+      <div class="warn"><b>Внимание.</b> Пластины одинаковые, но набор отверстий у левой и правой разный. Сверлите по своему шаблону.</div>
+      <button class="show3d" type="button" data-show="4">Показать шаг в 3D</button>
+    </div>
+    <div class="step-imgs"><figure><img src="img/s04a.jpg" alt="Шаг 4: Боковые пластины: сверловка и подшипники" loading="lazy" width="1000" height="720"></figure></div>
+  </div>
+  <div class="tbl"><table><thead><tr><th>Пластина</th><th>Отверстие</th><th class="num">Столбец</th><th class="num">Ряд</th><th class="num">Координаты, мм</th><th>Что ставим</th></tr></thead><tbody><tr><td>Левая</td><td>Интейк FR</td><td class="num">50</td><td class="num">4</td><td class="num muted">Y +184, Z 104</td><td>подшипник</td></tr><tr><td>Левая</td><td>Конвейер R1</td><td class="num">42</td><td class="num">7</td><td class="num muted">Y +120, Z 128</td><td>подшипник</td></tr><tr><td>Левая</td><td>Конвейер R2</td><td class="num">34</td><td class="num">11</td><td class="num muted">Y +56, Z 160</td><td>подшипник</td></tr><tr><td>Левая</td><td>Конвейер R3</td><td class="num">26</td><td class="num">15</td><td class="num muted">Y -8, Z 192</td><td>подшипник</td></tr><tr><td>Левая</td><td>Флайвил</td><td class="num">19</td><td class="num">22</td><td class="num muted">Y -64, Z 248</td><td>подшипник</td></tr><tr><td>Левая</td><td>Мотор интейка</td><td class="num">50</td><td class="num">18</td><td class="num muted">Y +184, Z 216</td><td>вал мотора</td></tr><tr><td>Правая</td><td>Интейк FR</td><td class="num">50</td><td class="num">4</td><td class="num muted">Y +184, Z 104</td><td>подшипник</td></tr><tr><td>Правая</td><td>Конвейер R1</td><td class="num">42</td><td class="num">7</td><td class="num muted">Y +120, Z 128</td><td>подшипник</td></tr><tr><td>Правая</td><td>Конвейер R2</td><td class="num">34</td><td class="num">11</td><td class="num muted">Y +56, Z 160</td><td>подшипник</td></tr><tr><td>Правая</td><td>Конвейер R3</td><td class="num">26</td><td class="num">15</td><td class="num muted">Y -8, Z 192</td><td>подшипник</td></tr><tr><td>Правая</td><td>Флайвил</td><td class="num">19</td><td class="num">22</td><td class="num muted">Y -64, Z 248</td><td>подшипник</td></tr><tr><td>Правая</td><td>Мотор конвейера</td><td class="num">42</td><td class="num">21</td><td class="num muted">Y +120, Z 240</td><td>вал мотора</td></tr><tr><td>Правая</td><td>Мотор флайвила</td><td class="num">31</td><td class="num">22</td><td class="num muted">Y +32, Z 248</td><td>вал мотора</td></tr></tbody></table></div><div class="duo"><figure><img src="drill_L.svg" alt="Шаблон сверловки левой пластины" loading="lazy"><figcaption>Левая пластина, вид снаружи</figcaption></figure><figure><img src="drill_R.svg" alt="Шаблон сверловки правой пластины" loading="lazy"><figcaption>Правая пластина, вид снаружи</figcaption></figure></div>
+</article>
+<article class="step" id="step-5" data-step="5" data-w="5">
+  <header class="step-h">
+    <div class="step-n">Шаг 5</div>
+    <h3>Пластины на раму и стяжки</h3>
+    <div class="step-meta"><span class="pct">32 → 37%</span><span>≈30&nbsp;мин</span>
+      <label class="done"><input type="checkbox" id="done-5" data-done="5"> готово</label></div>
+    <div class="bar"><i style="left:32%;width:5%"></i></div>
+  </header>
+  
+  <div class="step-body">
+    <div class="step-text">
+      <h4>Детали этого шага</h4><ul class="plist"><li><span class="q">8×</span> <span class="t">1204 Series Gusseted Angle Mount (1-2) - 2 Pack</span> <code>1204-0001-0002</code></li><li><span class="q">4×</span> <span class="t">1516 Series 8mm REX® Standoff (M4 x 0.7mm Threads, 264mm Length) - 4 Pack</span> <code>1516-4008-2640</code></li></ul>
+      <h4>Что делать</h4>
+      <ol class="do"><li>Поставьте пластину на верх рамы. Её внутренняя плоскость совпадает с внутренней стенкой рамы (132&nbsp;мм от центра робота); пластина короче рамы на 8&nbsp;мм — по 4&nbsp;мм спереди и сзади.</li><li>Снаружи пластины поставьте 4 уголка 1204-0001-0002 (примерно столбцы 8, 20, 33, 45, ряд 1): винт M4×8 в верхнюю полку рамы и винт M4×8 в пластину, гайки M4.</li><li>Между пластинами вкрутите 4 стяжки REX 264&nbsp;мм (винты M4×8 через отверстия сетки в резьбу стяжки): <b>SUP1</b> — столбец 29, ряд 1; <b>SUP2</b> — столбец 21, ряд 5; <b>верх-перед</b> — столбец 52, ряд 28; <b>верх-зад</b> — столбец 2, ряд 27.</li></ol>
+      <div class="check"><b>Проверка</b><ul><li>Пластины параллельны: расстояние между ними внутри — 264&nbsp;мм сверху и снизу.</li><li>Валы, вставленные «на пробу» в подшипники FR слева и справа, проходят без перекоса.</li></ul></div>
+      
+      <button class="show3d" type="button" data-show="5">Показать шаг в 3D</button>
+    </div>
+    <div class="step-imgs"><figure><img src="img/s05a.jpg" alt="Шаг 5: Пластины на раму и стяжки" loading="lazy" width="1000" height="720"></figure><figure><img src="img/s05b.jpg" alt="Шаг 5: Пластины на раму и стяжки" loading="lazy" width="1000" height="720"></figure></div>
+  </div>
+  
+</article>
+<article class="step" id="step-6" data-step="6" data-w="6">
+  <header class="step-h">
+    <div class="step-n">Шаг 6</div>
+    <h3>Широкая рампа и воронка</h3>
+    <div class="step-meta"><span class="pct">37 → 43%</span><span>≈40&nbsp;мин</span>
+      <label class="done"><input type="checkbox" id="done-6" data-done="6"> готово</label></div>
+    <div class="bar"><i style="left:37%;width:6%"></i></div>
+  </header>
+  
+  <div class="step-body">
+    <div class="step-text">
+      <h4>Детали этого шага</h4><ul class="plist"><li><span class="q">1×</span> <span class="t">Clear Polycarbonate Grid Plate (1.5mm Thickness, 27 x 44 Hole, 216 x 352mm)</span> <code>1117-0216-0352</code></li><li><span class="q">2×</span> <span class="t">Clear Polycarbonate Grid Plate (1.5mm Thickness, 5 x 44 Hole, 40 x 352mm)</span> <code>1117-0040-0352</code></li><li><span class="q">2×</span> <span class="t">Держатель губы (печать)</span> <code>PRINT-LIP-HANGER</code></li></ul>
+      <h4>Что делать</h4>
+      <ol class="do"><li>Отрежьте от листа 1117-0216-0352 кусок <b>216 × 124&nbsp;мм</b> (широкая рампа). Режьте по линии отверстий: надрезать ножом несколько раз и отломить, или лобзиком.</li><li>Из каждой полосы 1117-0040-0352 отрежьте стенку дорожки <b>192&nbsp;мм</b> и стенку воронки <b>133&nbsp;мм</b>.</li><li>Прикрутите печатные держатели губы к внутренним стенкам рамы: <b>отверстие рамы №3 от переднего конца</b> (Y = +144&nbsp;мм), высота 52&nbsp;мм, винт M4×10 + гайка.</li><li>Положите широкую рампу на держатели. Передняя кромка («губа») — <b>8&nbsp;мм над полем</b>; проверьте линейкой. Закрепите 2 винтами M4×10 + гайками.</li><li>Поставьте стенки воронки на рампу под углом: от краёв у губы (±108&nbsp;мм от центра) к дорожке (±45&nbsp;мм). Крепление — печатные клипсы, 2 на стенку.</li></ol>
+      <div class="check"><b>Проверка</b><ul><li>Губа по всей ширине на 6–10&nbsp;мм выше пола.</li><li>Мяч, положенный на рампу, скатывается к губе и не цепляется за кромки.</li></ul></div>
+      <div class="warn"><b>Внимание.</b> Ниже 6&nbsp;мм губа будет цеплять стыки плиток поля.</div>
+      <button class="show3d" type="button" data-show="6">Показать шаг в 3D</button>
+    </div>
+    <div class="step-imgs"><figure><img src="img/s06a.jpg" alt="Шаг 6: Широкая рампа и воронка" loading="lazy" width="1000" height="720"></figure><figure><img src="img/s06b.jpg" alt="Шаг 6: Широкая рампа и воронка" loading="lazy" width="1000" height="720"></figure></div>
+  </div>
+  
+</article>
+<article class="step" id="step-7" data-step="7" data-w="8">
+  <header class="step-h">
+    <div class="step-n">Шаг 7</div>
+    <h3>Узкая рампа, капот и стенки дорожки</h3>
+    <div class="step-meta"><span class="pct">43 → 51%</span><span>≈60&nbsp;мин</span>
+      <label class="done"><input type="checkbox" id="done-7" data-done="7"> готово</label></div>
+    <div class="bar"><i style="left:43%;width:8%"></i></div>
+  </header>
+  
+  <div class="step-body">
+    <div class="step-text">
+      <h4>Детали этого шага</h4><ul class="plist"><li><span class="q">1×</span> <span class="t">Clear Polycarbonate Grid Plate (1.5mm Thickness, 11 x 44 Hole, 88 x 352mm)</span> <code>1117-0088-0352</code></li><li><span class="q">2×</span> <span class="t">Clear Polycarbonate Grid Plate (1.5mm Thickness, 5 x 44 Hole, 40 x 352mm)</span> <code>1117-0040-0352</code></li><li><span class="q">2×</span> <span class="t">Ребро капота (печать)</span> <code>PRINT-HOOD-RIB</code></li><li><span class="q">2×</span> <span class="t">1516 Series 8mm REX® Standoff (M4 x 0.7mm Threads, 264mm Length) - 4 Pack</span> <code>1516-4008-2640</code></li></ul>
+      <h4>Что делать</h4>
+      <ol class="do"><li>Отрежьте от 1117-0088-0352 полосу <b>88 × 264&nbsp;мм</b>. По центру прорежьте паз <b>8 × 30&nbsp;мм</b>: от 50 до 80&nbsp;мм от одного конца (сюда войдёт палец шлюза).</li><li>Отметьте линию изгиба в 64&nbsp;мм от того же конца. Изогните этот участок по радиусу <b>109&nbsp;мм</b>, прикладывая к печатному ребру капота. Можно слегка прогреть строительным феном — без пузырей и потемнения.</li><li>Наденьте 2 печатных ребра капота на 2 стяжки REX 264&nbsp;мм и вкрутите стяжки между пластинами: <b>HOOD1</b> — столбец 11, ряд 10; <b>HOOD2</b> — столбец 7, ряд 14. Рёбра — по краям полосы.</li><li>Прикрутите дугу капота к рёбрам 4 винтами M4×10 + гайками.</li><li>Прямая часть ложится на стяжки SUP2 и SUP1 — притяните хомутами. Нижний конец перекрывает широкую рампу на 5&nbsp;мм (широкая — снизу).</li><li>Стенки дорожки (192&nbsp;мм) — снаружи кромок узкой рампы, по 3 клипсы. В левой стенке вырежьте окно <b>20 × 12&nbsp;мм</b> под датчик цвета: центр в 164&nbsp;мм от верхнего конца стенки, 18&nbsp;мм над рампой.</li></ol>
+      <div class="check"><b>Проверка</b><ul><li>Мяч, отпущенный у капота, скатывается по дорожке до губы, не задевая стенок.</li><li>Между капотом и стяжками есть зазор (≈1&nbsp;мм).</li></ul></div>
+      <div class="warn"><b>Внимание.</b> Капот ставится изогнутым концом НАЗАД и вверх — оттуда мяч вылетает.</div>
+      <button class="show3d" type="button" data-show="7">Показать шаг в 3D</button>
+    </div>
+    <div class="step-imgs"><figure><img src="img/s07a.jpg" alt="Шаг 7: Узкая рампа, капот и стенки дорожки" loading="lazy" width="1000" height="720"></figure><figure><img src="img/s07b.jpg" alt="Шаг 7: Узкая рампа, капот и стенки дорожки" loading="lazy" width="1000" height="720"></figure></div>
+  </div>
+  
+</article>
+<article class="step" id="step-8" data-step="8" data-w="9">
+  <header class="step-h">
+    <div class="step-n">Шаг 8</div>
+    <h3>Конвейер R1–R3</h3>
+    <div class="step-meta"><span class="pct">51 → 60%</span><span>≈50&nbsp;мин</span>
+      <label class="done"><input type="checkbox" id="done-8" data-done="8"> готово</label></div>
+    <div class="bar"><i style="left:51%;width:9%"></i></div>
+  </header>
+  
+  <div class="step-body">
+    <div class="step-text">
+      <h4>Детали этого шага</h4><ul class="plist"><li><span class="q">3×</span> <span class="t">8mm REX® Shaft with E-Clip (Stainless Steel, 312mm Length)</span> <code>2106-4008-3120</code></li><li><span class="q">8×</span> <span class="t">GripForce Gecko™ Wheel (8mm REX® Bore, 48mm Diameter, 30A Durometer)</span> <code>3613-4008-0048</code></li><li><span class="q">11×</span> <span class="t">Polycarbonate Clamping Collar (8mm REX® Bore) - 4 Pack</span> <code>2923-1024-4008</code></li><li><span class="q">4×</span> <span class="t">2mm Pitch GT2 Pinion Timing Pulley (8mm REX® Bore, 20 Tooth)</span> <code>3422-4008-0020</code></li><li><span class="q">2×</span> <span class="t">2mm Pitch GT2 Timing Belt (6mm Width, 184mm Pitch Length, 92 Tooth)</span> <code>3423-0006-0184</code></li></ul>
+      <h4>Что делать</h4>
+      <ol class="do"><li>Вал R1: кольцо → ролик → кольцо → ролик → кольцо → ролик → кольцо → ролик → кольцо. Ролики Gecko 48&nbsp;мм на <b>−38, −14, +14, +38&nbsp;мм</b> от центра. Валы R2 и R3: по 2 ролика на <b>±14&nbsp;мм</b> и 3 кольца.</li><li>Вставьте вал через подшипник левой пластины, набирайте ролики внутри по мере продвижения и выведите вал через правый подшипник. Зафиксируйте E-клипсой.</li><li>Шкивы GT2 20T: R1 — слева; R2 — слева и справа; R3 — справа. Шкив ставьте в 1&nbsp;мм от фланца подшипника, стопорный винт — на плоскую грань вала REX.</li><li>Ремни 184&nbsp;мм: <b>R1–R2 слева</b>, <b>R2–R3 справа</b>.</li></ol>
+      <div class="check"><b>Проверка</b><ul><li>Крутите R1 рукой — R2 и R3 вращаются в ту же сторону.</li><li>Ролики не касаются стенок дорожки.</li><li>Мяч в дорожке поджат роликами на ≈13&nbsp;мм.</li></ul></div>
+      <div class="warn"><b>Внимание.</b> Межосевое расстояние 71,55&nbsp;мм посчитано под ремень 184&nbsp;мм. Лёгкая слабина ремня GT2 на шкивах 20T допустима.</div>
+      <button class="show3d" type="button" data-show="8">Показать шаг в 3D</button>
+    </div>
+    <div class="step-imgs"><figure><img src="img/s08a.jpg" alt="Шаг 8: Конвейер R1–R3" loading="lazy" width="1000" height="720"></figure><figure><img src="img/s08b.jpg" alt="Шаг 8: Конвейер R1–R3" loading="lazy" width="1000" height="720"></figure></div>
+  </div>
+  
+</article>
+<article class="step" id="step-9" data-step="9" data-w="7">
+  <header class="step-h">
+    <div class="step-n">Шаг 9</div>
+    <h3>Интейк FR и его мотор</h3>
+    <div class="step-meta"><span class="pct">60 → 67%</span><span>≈45&nbsp;мин</span>
+      <label class="done"><input type="checkbox" id="done-9" data-done="9"> готово</label></div>
+    <div class="bar"><i style="left:60%;width:7%"></i></div>
+  </header>
+  
+  <div class="step-body">
+    <div class="step-text">
+      <h4>Детали этого шага</h4><ul class="plist"><li><span class="q">1×</span> <span class="t">8mm REX® Shaft with E-Clip (Stainless Steel, 312mm Length)</span> <code>2106-4008-3120</code></li><li><span class="q">6×</span> <span class="t">GripForce Gecko™ Wheel (14mm Bore, 72mm Diameter, 15A Durometer)</span> <code>3632-0014-0072</code></li><li><span class="q">6×</span> <span class="t">1309 Series Sonic Hub (8mm REX® Bore)</span> <code>1309-0016-4008</code></li><li><span class="q">1×</span> <span class="t">5203 Series Yellow Jacket Planetary Gear Motor (13.7:1 Ratio, 24mm Length 8mm REX® Shaft, 435 RPM, 3.3 - 5V Encoder)</span> <code>5203-2402-0014</code></li><li><span class="q">2×</span> <span class="t">2mm Pitch GT2 Pinion Timing Pulley (8mm REX® Bore, 20 Tooth)</span> <code>3422-4008-0020</code></li><li><span class="q">1×</span> <span class="t">2mm Pitch GT2 Timing Belt (6mm Width, 264mm Pitch Length, 132 Tooth)</span> <code>3423-0006-0264</code></li></ul>
+      <h4>Что делать</h4>
+      <ol class="do"><li>Каждый мягкий ролик Gecko 72&nbsp;мм (15A) прикрутите к ступице 1309-0016-4008 4 винтами M4×30. Ступица — с наружной стороны ролика.</li><li>Вал FR через левый подшипник → 6 роликов на <b>±20, ±56, ±92&nbsp;мм</b> (затяните зажимы ступиц) → через правый подшипник.</li><li>Мотор интейка 5203-2402-0014 ставится <b>внутри</b> левой пластины, в отверстие M_FR (столбец 50, ряд 18). Вал мотора выходит наружу через Ø14. Крепление — 4 винта M4×8 через сетку пластины в резьбу фланца мотора.</li><li>Шкив на вал мотора, шкив на левый конец FR, ремень 264&nbsp;мм.</li></ol>
+      <div class="check"><b>Проверка</b><ul><li>Передние ролики выступают за торец рамы ≈6&nbsp;мм — это в пределах 18″.</li><li>Ролик достаёт мяч на полу, когда центр мяча в 212&nbsp;мм от центра робота (у переднего края).</li></ul></div>
+      
+      <button class="show3d" type="button" data-show="9">Показать шаг в 3D</button>
+    </div>
+    <div class="step-imgs"><figure><img src="img/s09a.jpg" alt="Шаг 9: Интейк FR и его мотор" loading="lazy" width="1000" height="720"></figure><figure><img src="img/s09b.jpg" alt="Шаг 9: Интейк FR и его мотор" loading="lazy" width="1000" height="720"></figure></div>
+  </div>
+  
+</article>
+<article class="step" id="step-10" data-step="10" data-w="3">
+  <header class="step-h">
+    <div class="step-n">Шаг 10</div>
+    <h3>Мотор конвейера</h3>
+    <div class="step-meta"><span class="pct">67 → 70%</span><span>≈15&nbsp;мин</span>
+      <label class="done"><input type="checkbox" id="done-10" data-done="10"> готово</label></div>
+    <div class="bar"><i style="left:67%;width:3%"></i></div>
+  </header>
+  
+  <div class="step-body">
+    <div class="step-text">
+      <h4>Детали этого шага</h4><ul class="plist"><li><span class="q">1×</span> <span class="t">5203 Series Yellow Jacket Planetary Gear Motor (13.7:1 Ratio, 24mm Length 8mm REX® Shaft, 435 RPM, 3.3 - 5V Encoder)</span> <code>5203-2402-0014</code></li><li><span class="q">2×</span> <span class="t">2mm Pitch GT2 Pinion Timing Pulley (8mm REX® Bore, 20 Tooth)</span> <code>3422-4008-0020</code></li><li><span class="q">1×</span> <span class="t">2mm Pitch GT2 Timing Belt (6mm Width, 264mm Pitch Length, 132 Tooth)</span> <code>3423-0006-0264</code></li></ul>
+      <h4>Что делать</h4>
+      <ol class="do"><li>Мотор 5203-2402-0014 внутри правой пластины, отверстие M_CV (столбец 42, ряд 21), 4 винта M4×8.</li><li>Шкив на мотор, шкив на правый конец R1, ремень 264&nbsp;мм.</li></ol>
+      <div class="check"><b>Проверка</b><ul><li>Мотор конвейера крутит сразу R1, R2 и R3.</li></ul></div>
+      
+      <button class="show3d" type="button" data-show="10">Показать шаг в 3D</button>
+    </div>
+    <div class="step-imgs"><figure><img src="img/s10a.jpg" alt="Шаг 10: Мотор конвейера" loading="lazy" width="1000" height="720"></figure><figure><img src="img/s10b.jpg" alt="Шаг 10: Мотор конвейера" loading="lazy" width="1000" height="720"></figure></div>
+  </div>
+  
+</article>
+<article class="step" id="step-11" data-step="11" data-w="7">
+  <header class="step-h">
+    <div class="step-n">Шаг 11</div>
+    <h3>Флайвил и его мотор</h3>
+    <div class="step-meta"><span class="pct">70 → 77%</span><span>≈45&nbsp;мин</span>
+      <label class="done"><input type="checkbox" id="done-11" data-done="11"> готово</label></div>
+    <div class="bar"><i style="left:70%;width:7%"></i></div>
+  </header>
+  
+  <div class="step-body">
+    <div class="step-text">
+      <h4>Детали этого шага</h4><ul class="plist"><li><span class="q">1×</span> <span class="t">8mm REX® Shaft with E-Clip (Stainless Steel, 312mm Length)</span> <code>2106-4008-3120</code></li><li><span class="q">2×</span> <span class="t">GripForce Gecko™ Wheel (14mm Bore, 96mm Diameter, 30A Durometer)</span> <code>3613-0014-0096</code></li><li><span class="q">4×</span> <span class="t">1309 Series Sonic Hub (8mm REX® Bore)</span> <code>1309-0016-4008</code></li><li><span class="q">2×</span> <span class="t">Steel Flywheel (82mm Diameter, 152g, 1651 g·cm²)</span> <code>3628-0032-0082</code></li><li><span class="q">1×</span> <span class="t">5203 Series Yellow Jacket Motor (1:1 Ratio, 24mm Length 8mm REX® Shaft, 6000 RPM, 3.3 - 5V Encoder)</span> <code>5203-2402-0001</code></li><li><span class="q">2×</span> <span class="t">2mm Pitch GT2 Pinion Timing Pulley (8mm REX® Bore, 20 Tooth)</span> <code>3422-4008-0020</code></li><li><span class="q">1×</span> <span class="t">2mm Pitch GT2 Timing Belt (6mm Width, 232mm Pitch Length, 116 Tooth)</span> <code>3423-0006-0232</code></li></ul>
+      <h4>Что делать</h4>
+      <ol class="do"><li>Два колеса Gecko 96&nbsp;мм прикрутите к ступицам (по 4 винта M4×30). Ступицы — внутрь, к центру. Колёса на <b>±14&nbsp;мм</b> (между ними 4&nbsp;мм).</li><li>Стальные маховики 82&nbsp;мм — на свои ступицы, <b>снаружи рёбер капота</b> (±54…60&nbsp;мм).</li><li>Вал флайвила через подшипники FW (столбец 19, ряд 22).</li><li>Мотор флайвила 5203-2402-0001 (6000 об/мин) — внутри правой пластины, отверстие M_FW (столбец 31, ряд 22). Шкивы 20T и ремень 232&nbsp;мм справа.</li></ol>
+      <div class="check"><b>Проверка</b><ul><li>Флайвил крутится от руки свободно; до ролика R3 зазор 2.4&nbsp;мм.</li><li>Мяч между флайвилом и капотом сжимается на ≈14&nbsp;мм.</li></ul></div>
+      <div class="warn"><b>Внимание.</b> Флайвил разгоняется до 3000+ об/мин. Ничего не должно касаться колёс и маховиков.</div>
+      <button class="show3d" type="button" data-show="11">Показать шаг в 3D</button>
+    </div>
+    <div class="step-imgs"><figure><img src="img/s11a.jpg" alt="Шаг 11: Флайвил и его мотор" loading="lazy" width="1000" height="720"></figure><figure><img src="img/s11b.jpg" alt="Шаг 11: Флайвил и его мотор" loading="lazy" width="1000" height="720"></figure></div>
+  </div>
+  
+</article>
+<article class="step" id="step-12" data-step="12" data-w="5">
+  <header class="step-h">
+    <div class="step-n">Шаг 12</div>
+    <h3>Шлюз (gate)</h3>
+    <div class="step-meta"><span class="pct">77 → 82%</span><span>≈30&nbsp;мин</span>
+      <label class="done"><input type="checkbox" id="done-12" data-done="12"> готово</label></div>
+    <div class="bar"><i style="left:77%;width:5%"></i></div>
+  </header>
+  
+  <div class="step-body">
+    <div class="step-text">
+      <h4>Детали этого шага</h4><ul class="plist"><li><span class="q">1×</span> <span class="t">Палец шлюза (печать)</span> <code>PRINT-GATE-FINGER</code></li><li><span class="q">1×</span> <span class="t">2000 Series Dual Mode Servo (25-3, Speed)</span> <code>2000-0025-0003</code></li><li><span class="q">1×</span> <span class="t">1906 Series Low-Profile Servo Hub (25 Tooth Spline, 32mm Diameter)</span> <code>1906-0025-0032</code></li><li><span class="q">1×</span> <span class="t">Крепление сервы (печать)</span> <code>PRINT-SERVO-MOUNT</code></li><li><span class="q">1×</span> <span class="t">1516 Series 8mm REX® Standoff (M4 x 0.7mm Threads, 264mm Length) - 4 Pack</span> <code>1516-4008-2640</code></li></ul>
+      <h4>Что делать</h4>
+      <ol class="do"><li>До установки выставьте серву 2000-0025-0003 в положение «закрыто» (программатор 3102-0002-0001 или OpMode с <code>gate.setPosition(0.15)</code>).</li><li>Ступица 1906-0025-0032 на шлиц сервы, печатный палец — на ступицу, перпендикулярно рампе.</li><li>Печатное крепление сервы наденьте на стяжку REX <b>SERVO</b> (столбец 11, ряд 4) и вкрутите стяжку между пластинами. Серва в крепление — винты M4×12.</li><li>Палец проходит в паз узкой рампы. В «закрыто» он выступает на 28&nbsp;мм над рампой, в «открыто» (поворот ≈75° к флайвилу) полностью уходит под рампу.</li></ol>
+      <div class="check"><b>Проверка</b><ul><li>Мяч №1 упирается в палец и не касается флайвила (зазор ≈3,6&nbsp;мм).</li><li>При открытом пальце мяч проходит к флайвилу.</li></ul></div>
+      
+      <button class="show3d" type="button" data-show="12">Показать шаг в 3D</button>
+    </div>
+    <div class="step-imgs"><figure><img src="img/s12a.jpg" alt="Шаг 12: Шлюз (gate)" loading="lazy" width="1000" height="720"></figure><figure><img src="img/s12b.jpg" alt="Шаг 12: Шлюз (gate)" loading="lazy" width="1000" height="720"></figure></div>
+  </div>
+  
+</article>
+<article class="step" id="step-13" data-step="13" data-w="6">
+  <header class="step-h">
+    <div class="step-n">Шаг 13</div>
+    <h3>Электроника</h3>
+    <div class="step-meta"><span class="pct">82 → 88%</span><span>≈40&nbsp;мин</span>
+      <label class="done"><input type="checkbox" id="done-13" data-done="13"> готово</label></div>
+    <div class="bar"><i style="left:82%;width:6%"></i></div>
+  </header>
+  
+  <div class="step-body">
+    <div class="step-text">
+      <h4>Детали этого шага</h4><ul class="plist"><li><span class="q">1×</span> <span class="t">REV Control Hub</span> <code>REV-31-1595</code></li><li><span class="q">1×</span> <span class="t">REV Expansion Hub</span> <code>REV-31-1153</code></li><li><span class="q">1×</span> <span class="t">12V NiMH Nested Battery (3000mAh, MH-FC XT30 Connector)</span> <code>3100-0012-0020</code></li><li><span class="q">1×</span> <span class="t">Floodgate Power Switch (XT30, Current Sensing)</span> <code>3103-0005-0001</code></li><li><span class="q">1×</span> <span class="t">Limelight 3A Smart Camera</span> <code>3122-0002-0001</code></li><li><span class="q">1×</span> <span class="t">Кронштейн Limelight (печать)</span> <code>PRINT-LL-MOUNT</code></li><li><span class="q">1×</span> <span class="t">REV Color Sensor V3</span> <code>REV-31-1557</code></li></ul>
+      <h4>Что делать</h4>
+      <ol class="do"><li>Аккумулятор 3100-0012-0020 — снаружи левой пластины, внизу сзади, на 2 липучках.</li><li>Expansion Hub — над аккумулятором слева. Control Hub — снаружи правой пластины сзади. Крепление — винты M3 через отверстия сетки или липучка.</li><li>Выключатель Floodgate — слева сзади вверху. Он доступен снаружи и далеко от ремней и роликов (правило R603).</li><li>Limelight 3A — на печатном кронштейне справа сзади вверху, смотрит назад и вверх под 20°.</li><li>Датчик цвета REV V3 — снаружи левой стенки дорожки, напротив окна.</li></ol>
+      <div class="check"><b>Проверка</b><ul><li>Светодиоды Control Hub видны сбоку (R606).</li><li>Самая широкая точка робота по-прежнему колёса — 454&nbsp;мм.</li></ul></div>
+      
+      <button class="show3d" type="button" data-show="13">Показать шаг в 3D</button>
+    </div>
+    <div class="step-imgs"><figure><img src="img/s13a.jpg" alt="Шаг 13: Электроника" loading="lazy" width="1000" height="720"></figure><figure><img src="img/s13b.jpg" alt="Шаг 13: Электроника" loading="lazy" width="1000" height="720"></figure></div>
+  </div>
+  
+</article>
+<article class="step" id="step-14" data-step="14" data-w="6">
+  <header class="step-h">
+    <div class="step-n">Шаг 14</div>
+    <h3>Проводка</h3>
+    <div class="step-meta"><span class="pct">88 → 94%</span><span>≈60&nbsp;мин</span>
+      <label class="done"><input type="checkbox" id="done-14" data-done="14"> готово</label></div>
+    <div class="bar"><i style="left:88%;width:6%"></i></div>
+  </header>
+  
+  <div class="step-body">
+    <div class="step-text">
+      
+      <h4>Что делать</h4>
+      <ol class="do"><li>Питание: аккумулятор → удлинитель XT30 300&nbsp;мм → <b>вход</b> выключателя Floodgate → выход → Y-разветвитель XT30 → Control Hub и Expansion Hub.</li><li>Control Hub ↔ Expansion Hub: кабель RS485 из комплекта хаба.</li><li>Моторы и энкодеры — по таблице портов ниже. Энкодер флайвила обязателен, без него не будет стабильной скорости.</li><li>Серва шлюза → Servo 0 Control Hub (через удлинитель 300&nbsp;мм). Датчик цвета → I²C bus 1. Limelight → USB Control Hub.</li><li>Все провода стяните хомутами вдали от ремней, роликов и флайвила.</li></ol>
+      <div class="check"><b>Проверка</b><ul><li>Силовые провода 12&nbsp;В — 18 AWG (R609). Штатные XT30-кабели goBILDA подходят.</li><li>Красный — «+», чёрный — «−» (R610).</li><li>Выключатель выключает весь робот.</li></ul></div>
+      
+      <button class="show3d" type="button" data-show="14">Показать шаг в 3D</button>
+    </div>
+    <div class="step-imgs"></div>
+  </div>
+  <p class="muted">Схема и таблица портов — в разделе <a href="#wiring">«Проводка»</a>.</p>
+</article>
+<article class="step" id="step-15" data-step="15" data-w="6">
+  <header class="step-h">
+    <div class="step-n">Шаг 15</div>
+    <h3>Таблички номера, загрузка, финальная проверка</h3>
+    <div class="step-meta"><span class="pct">94 → 100%</span><span>≈30&nbsp;мин</span>
+      <label class="done"><input type="checkbox" id="done-15" data-done="15"> готово</label></div>
+    <div class="bar"><i style="left:94%;width:6%"></i></div>
+  </header>
+  
+  <div class="step-body">
+    <div class="step-text">
+      <h4>Детали этого шага</h4><ul class="plist"><li><span class="q">2×</span> <span class="t">Табличка номера (печать)</span> <code>PRINT-SIGN</code></li><li><span class="q">4×</span> <span class="t">1501 Series M4 x 0.7mm Standoff (6mm OD, 24mm Length) - 4 Pack</span> <code>1501-0006-0240</code></li></ul>
+      <h4>Что делать</h4>
+      <ol class="do"><li>Напечатайте 4 таблички 165 × 64&nbsp;мм: 2 красные и 2 синие, белые цифры номера высотой ≈57&nbsp;мм (2,25″), поле вокруг ≥6&nbsp;мм (R401).</li><li>Поставьте таблички на стойки M4 24&nbsp;мм снаружи обеих пластин. Таблички на противоположных сторонах: угол 180° ≥ 90° (R401). Перед матчем ставьте цвет своего альянса.</li><li>Включите робота и загрузите 4 POLLEN через интейк (или вручную на рампу при выключенном роботе).</li><li>Пройдите чек-лист инспекции ниже.</li></ol>
+      <div class="check"><b>Проверка</b><ul><li>Робот целиком влезает в куб 18″ без усилия (R102).</li><li>Ничего не раскладывается: стартовая конфигурация совпадает с рабочей (R105).</li></ul></div>
+      
+      <button class="show3d" type="button" data-show="15">Показать шаг в 3D</button>
+    </div>
+    <div class="step-imgs"><figure><img src="img/s15a.jpg" alt="Шаг 15: Таблички номера, загрузка, финальная проверка" loading="lazy" width="1000" height="720"></figure><figure><img src="img/s15b.jpg" alt="Шаг 15: Таблички номера, загрузка, финальная проверка" loading="lazy" width="1000" height="720"></figure></div>
+  </div>
+  
+</article></div>
+</section>
+
+<section id="wiring">
+  <h2>Проводка и порты</h2>
+  <div class="svgwrap">
+  <svg viewBox="0 0 920 560" role="img" aria-label="Схема проводки: аккумулятор, выключатель, хабы, моторы, датчики">
+    <rect class="wb" x="16" y="30" width="170" height="64" rx="8"/><text class="wt" x="28" y="56">Аккумулятор 12 В</text><text class="ws" x="28" y="76">3100-0012-0020</text>
+    <rect class="wb" x="226" y="30" width="170" height="64" rx="8"/><text class="wt" x="238" y="56">Выключатель Floodgate</text><text class="ws" x="238" y="76">3103-0005-0001</text>
+    <rect class="wb" x="436" y="30" width="120" height="64" rx="8"/><text class="wt" x="448" y="56">Y-разветвитель</text><text class="ws" x="448" y="76">XT30 3805-0102-0150</text>
+    <path class="wp" d="M186 62 H226"/><text class="ws" x="190" y="54">XT30</text>
+    <path class="wp" d="M396 62 H436"/>
+    <path class="wp" d="M556 52 H600 V90 H620"/><path class="wp" d="M556 72 H584 V350 H620"/>
+    <rect class="wb" x="620" y="30" width="280" height="250" rx="10"/>
+    <text class="wt" x="636" y="56" font-weight="600">Control Hub REV-31-1595</text>
+    <text class="ws" x="636" y="80">XT30 ← питание</text>
+    <text class="wt" x="636" y="106">Motor 0 — lf · энкодер 0</text>
+    <text class="wt" x="636" y="128">Motor 1 — lb · энкодер 1</text>
+    <text class="wt" x="636" y="150">Motor 2 — rf · энкодер 2</text>
+    <text class="wt" x="636" y="172">Motor 3 — rb · энкодер 3</text>
+    <text class="wt" x="636" y="198">Servo 0 — gate</text>
+    <text class="wt" x="636" y="220">I²C bus 1 — color</text>
+    <text class="wt" x="636" y="242">USB — limelight</text>
+    <text class="wt" x="636" y="264">RS485 → Expansion Hub</text>
+    <rect class="wb" x="620" y="320" width="280" height="160" rx="10"/>
+    <text class="wt" x="636" y="346" font-weight="600">Expansion Hub REV-31-1153</text>
+    <text class="ws" x="636" y="368">XT30 ← питание</text>
+    <text class="wt" x="636" y="394">Motor 0 — intake</text>
+    <text class="wt" x="636" y="416">Motor 1 — conveyor</text>
+    <text class="wt" x="636" y="438">Motor 2 — flywheel · энкодер 2</text>
+    <text class="wt" x="636" y="460">Motor 3 — свободен</text>
+    <path class="wy" d="M890 280 V320"/><text class="ws" x="842" y="304">RS485</text>
+    <rect class="wb" x="16" y="140" width="250" height="110" rx="8"/>
+    <text class="wt" x="28" y="166">4 мотора шасси 5203-2402-0019</text><text class="ws" x="28" y="188">lf · lb · rf · rb</text>
+    <text class="ws" x="28" y="208">переходник 3801-0613-0100</text><text class="ws" x="28" y="228">энкодер 3801-0709-0600</text>
+    <path class="wn" d="M266 180 H500 V140 H620"/>
+    <rect class="wb" x="16" y="290" width="250" height="56" rx="8"/><text class="wt" x="28" y="314">Серва шлюза 2000-0025-0003</text><text class="ws" x="28" y="334">удлинитель 3802-1718-0300</text>
+    <path class="wd" d="M266 318 H520 V194 H620"/>
+    <rect class="wb" x="16" y="364" width="250" height="56" rx="8"/><text class="wt" x="28" y="388">Датчик цвета REV-31-1557</text><text class="ws" x="28" y="408">кабель I²C из комплекта</text>
+    <path class="wd" d="M266 392 H540 V216 H620"/>
+    <rect class="wb" x="16" y="438" width="250" height="56" rx="8"/><text class="wt" x="28" y="462">Limelight 3A</text><text class="ws" x="28" y="482">USB-C → USB-A</text>
+    <path class="wd" d="M266 466 H560 V238 H620"/>
+    <rect class="wb" x="300" y="500" width="300" height="50" rx="8"/><text class="wt" x="312" y="522">Интейк · конвейер · флайвил (5203)</text><text class="ws" x="312" y="541">-0014 · -0014 · -0001</text>
+    <path class="wn" d="M600 525 H610 V420 H620"/>
+  </svg></div>
+  <div class="grid2" style="margin-top:14px">
+    <div class="card"><h3>Правила проводки</h3><ul class="tight" style="margin-top:8px">
+      <li>Один аккумулятор и один главный выключатель из списков R601 и R603.</li>
+      <li>Хабы питаются только от аккумулятора через XT30 (R608). Никаких повышающих и понижающих преобразователей в силовой цепи (R612).</li>
+      <li>Сечение 12&nbsp;В — 18 AWG; сигнальные — от 28 AWG (R609).</li>
+      <li>Рама не проводит ток (R605). Провода не касаются металла острыми кромками.</li>
+      <li>Имена Wi-Fi: <code>&lt;номер&gt;-RC</code> и <code>&lt;номер&gt;-DS</code> (R705).</li></ul></div>
+    <div class="card"><h3>Конфигурация в Driver Hub</h3><ul class="tight" style="margin-top:8px">
+      <li>Control Hub: Motor 0–3 → <code>lf</code> <code>lb</code> <code>rf</code> <code>rb</code> (goBILDA 5203)</li>
+      <li>Servo 0 → <code>gate</code> (Servo)</li>
+      <li>I²C bus 1 → <code>color</code> (REV Color Sensor V3)</li>
+      <li>Expansion Hub: Motor 0–2 → <code>intake</code> <code>conveyor</code> <code>flywheel</code></li>
+      <li>USB → <code>limelight</code> (Limelight 3A), pipeline 0 — AprilTag 36h11</li></ul></div>
+  </div>
+</section>
+
+<section id="code">
+  <h2>Программа</h2>
+  <div class="grid2">
+    <div class="card"><h3>Водитель (gamepad1)</h3><ul class="tight" style="margin-top:8px">
+      <li>Левый стик — езда и движение боком, правый стик X — поворот</li>
+      <li>RT — интейк + конвейер (сам остановится на 4 мячах)</li>
+      <li>LT — реверс: выплюнуть мяч или NECTAR</li>
+      <li>LB (держать) — медленный режим</li></ul></div>
+    <div class="card"><h3>Оператор (gamepad2)</h3><ul class="tight" style="margin-top:8px">
+      <li>A — разогнать флайвил, B — остановить</li>
+      <li>RB — выстрел: ровно 1 мяч на нажатие, только когда скорость в норме</li>
+      <li>Крестовина ↑ / ↓ — скорость ±100&nbsp;об/мин</li>
+      <li>X (держать) — автонаведение по AprilTag</li></ul></div>
+  </div>
+  <div class="codebar" style="margin-top:14px"><span class="muted"><code>code/ShmelTeleOp.java</code> → <code>TeamCode/src/main/java/org/firstinspires/ftc/teamcode/</code></span>
+    <button type="button" id="copyCode">Скопировать код</button></div>
+  <pre id="codeBlock"><code>package org.firstinspires.ftc.teamcode;
+
+import com.qualcomm.hardware.limelightvision.LLResult;
+import com.qualcomm.hardware.limelightvision.Limelight3A;
+import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.hardware.DistanceSensor;
+import com.qualcomm.robotcore.hardware.NormalizedColorSensor;
+import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.util.ElapsedTime;
+
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+
+/**
+ * «ШМЕЛЬ» — TeleOp для FTC BIOBUZZ 2026-27.
+ *
+ * Конфигурация (Driver Hub → Configure Robot), имена должны совпадать:
+ *   Control Hub   Motor 0 &quot;lf&quot;, Motor 1 &quot;lb&quot;, Motor 2 &quot;rf&quot;, Motor 3 &quot;rb&quot;   (шасси Strafer)
+ *                 Servo 0 &quot;gate&quot;                                         (шлюз)
+ *                 I2C bus 1 &quot;color&quot; (REV Color Sensor V3)
+ *                 USB &quot;limelight&quot; (Limelight 3A, pipeline 0 = AprilTag 36h11)
+ *   Expansion Hub Motor 0 &quot;intake&quot;, Motor 1 &quot;conveyor&quot;, Motor 2 &quot;flywheel&quot; (энкодер обязателен)
+ *
+ * Перед первым запуском поставьте робота на подставку (колёса в воздухе) и проверьте
+ * направления: интейк и конвейер тянут мяч ВНУТРЬ, флайвил крутит мяч вверх по капоту.
+ * Если направление обратное — поменяйте FORWARD/REVERSE ниже.
+ */
+@TeleOp(name = &quot;Shmel TeleOp&quot;, group = &quot;Shmel&quot;)
+public class ShmelTeleOp extends LinearOpMode {
+
+    // ---- настройки (подбираются на поле) ----
+    static final double TICKS_PER_REV_FLY = 28.0;      // 5203-2402-0001: 28 имп/об на валу (1:1)
+    static double flyRpm = 3000.0;                      // стартовая скорость флайвила
+    static final double FLY_READY_TOL = 0.04;           // ±4% — можно стрелять
+    static final double GATE_CLOSED = 0.15;             // палец поднят (держит мяч №1)
+    static final double GATE_OPEN = 0.40;               // палец под рампой (~75°)
+    static final double GATE_OPEN_MS = 120;             // сколько держать открытым на 1 мяч
+    static final double INTAKE_POWER = 0.9;
+    static final double CONVEYOR_POWER = 0.8;
+    static final double AIM_KP = 0.02;                  // автонаведение: мощность поворота на 1° tx
+    static final double BALL_PRESENT_MM = 40;           // датчик видит мяч ближе этого
+
+    DcMotorEx lf, lb, rf, rb, intake, conveyor, flywheel;
+    Servo gate;
+    NormalizedColorSensor color;
+    Limelight3A limelight;
+
+    int ballsInside = 4;        // предзагрузка 4 POLLEN
+    boolean lastSeen = false;
+
+    @Override
+    public void runOpMode() {
+        lf = hardwareMap.get(DcMotorEx.class, &quot;lf&quot;);
+        lb = hardwareMap.get(DcMotorEx.class, &quot;lb&quot;);
+        rf = hardwareMap.get(DcMotorEx.class, &quot;rf&quot;);
+        rb = hardwareMap.get(DcMotorEx.class, &quot;rb&quot;);
+        intake = hardwareMap.get(DcMotorEx.class, &quot;intake&quot;);
+        conveyor = hardwareMap.get(DcMotorEx.class, &quot;conveyor&quot;);
+        flywheel = hardwareMap.get(DcMotorEx.class, &quot;flywheel&quot;);
+        gate = hardwareMap.get(Servo.class, &quot;gate&quot;);
+        color = hardwareMap.get(NormalizedColorSensor.class, &quot;color&quot;);
+        limelight = hardwareMap.get(Limelight3A.class, &quot;limelight&quot;);
+
+        lf.setDirection(DcMotorSimple.Direction.REVERSE);
+        lb.setDirection(DcMotorSimple.Direction.REVERSE);
+        for (DcMotorEx m : new DcMotorEx[]{lf, lb, rf, rb}) {
+            m.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+            m.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        }
+        intake.setDirection(DcMotorSimple.Direction.FORWARD);
+        conveyor.setDirection(DcMotorSimple.Direction.FORWARD);
+        flywheel.setDirection(DcMotorSimple.Direction.FORWARD);
+        flywheel.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+        flywheel.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+
+        gate.setPosition(GATE_CLOSED);
+        limelight.pipelineSwitch(0);
+        limelight.start();
+
+        telemetry.addLine(&quot;ШМЕЛЬ готов. Нажмите START.&quot;);
+        telemetry.update();
+        waitForStart();
+
+        boolean flyOn = false;
+        boolean prevUp = false, prevDown = false, prevFire = false;
+        ElapsedTime gateTimer = new ElapsedTime();
+        boolean gateOpen = false;
+
+        while (opModeIsActive()) {
+            // ---------- шасси (gamepad1) ----------
+            double y = -gamepad1.left_stick_y;
+            double x = gamepad1.left_stick_x * 1.1;
+            double turn = gamepad1.right_stick_x;
+
+            LLResult r = limelight.getLatestResult();
+            boolean target = r != null &amp;&amp; r.isValid();
+            if (gamepad2.x &amp;&amp; target) {                     // автонаведение на AprilTag CELL
+                turn = clamp(r.getTx() * AIM_KP, -0.4, 0.4);
+            }
+            double scale = gamepad1.left_bumper ? 0.4 : 1.0;
+            double d = Math.max(Math.abs(y) + Math.abs(x) + Math.abs(turn), 1.0);
+            lf.setPower(scale * (y + x + turn) / d);
+            lb.setPower(scale * (y - x + turn) / d);
+            rf.setPower(scale * (y - x - turn) / d);
+            rb.setPower(scale * (y + x - turn) / d);
+
+            // ---------- счёт мячей датчиком цвета ----------
+            boolean seen = ((DistanceSensor) color).getDistance(DistanceUnit.MM) &lt; BALL_PRESENT_MM;
+            if (seen &amp;&amp; !lastSeen &amp;&amp; gamepad1.right_trigger &gt; 0.2) ballsInside = Math.min(4, ballsInside + 1);
+            lastSeen = seen;
+            boolean full = ballsInside &gt;= 4;
+
+            // ---------- интейк и конвейер ----------
+            boolean firing = gateOpen;
+            if (gamepad1.left_trigger &gt; 0.2) {              // выплюнуть (и NECTAR, и лишний 5-й мяч)
+                intake.setPower(-INTAKE_POWER);
+                conveyor.setPower(-CONVEYOR_POWER);
+            } else if (gamepad1.right_trigger &gt; 0.2 &amp;&amp; !full) {
+                intake.setPower(INTAKE_POWER);
+                conveyor.setPower(CONVEYOR_POWER);
+            } else if (firing || gamepad2.right_bumper) {
+                intake.setPower(0);
+                conveyor.setPower(CONVEYOR_POWER);          // конвейер подаёт мяч №1 в флайвил
+            } else {
+                intake.setPower(full &amp;&amp; gamepad1.right_trigger &gt; 0.2 ? -0.3 : 0); // полный — отталкиваем 5-й
+                conveyor.setPower(0);
+            }
+
+            // ---------- флайвил (gamepad2) ----------
+            if (gamepad2.a) flyOn = true;
+            if (gamepad2.b) flyOn = false;
+            if (gamepad2.dpad_up &amp;&amp; !prevUp) flyRpm += 100;
+            if (gamepad2.dpad_down &amp;&amp; !prevDown) flyRpm -= 100;
+            prevUp = gamepad2.dpad_up;
+            prevDown = gamepad2.dpad_down;
+            double targetTps = flyRpm / 60.0 * TICKS_PER_REV_FLY;
+            flywheel.setVelocity(flyOn ? targetTps : 0);
+            double v = flywheel.getVelocity();
+            boolean ready = flyOn &amp;&amp; Math.abs(v - targetTps) &lt; targetTps * FLY_READY_TOL;
+
+            // ---------- выстрел: 1 мяч на нажатие ----------
+            boolean fire = gamepad2.right_bumper;
+            if (fire &amp;&amp; !prevFire &amp;&amp; ready &amp;&amp; !gateOpen) {
+                gate.setPosition(GATE_OPEN);
+                gateOpen = true;
+                gateTimer.reset();
+            }
+            prevFire = fire;
+            if (gateOpen &amp;&amp; gateTimer.milliseconds() &gt; GATE_OPEN_MS) {
+                gate.setPosition(GATE_CLOSED);
+                gateOpen = false;
+                ballsInside = Math.max(0, ballsInside - 1);
+            }
+
+            telemetry.addData(&quot;Флайвил&quot;, &quot;%.0f / %.0f об/мин %s&quot;, v / TICKS_PER_REV_FLY * 60, flyRpm, ready ? &quot;ГОТОВ&quot; : &quot;&quot;);
+            telemetry.addData(&quot;Мячей внутри&quot;, &quot;%d / 4 %s&quot;, ballsInside, full ? &quot;(ПОЛНЫЙ)&quot; : &quot;&quot;);
+            telemetry.addData(&quot;AprilTag&quot;, target ? String.format(&quot;tx=%.1f° ty=%.1f°&quot;, r.getTx(), r.getTy()) : &quot;не виден&quot;);
+            telemetry.update();
+        }
+        limelight.stop();
+    }
+
+    static double clamp(double v, double lo, double hi) {
+        return Math.max(lo, Math.min(hi, v));
+    }
+}
+</code></pre>
+</section>
+
+<section id="inspect">
+  <h2>Чек-лист инспекции</h2>
+  <ul class="cl" id="checklist">
+    <li><label><input type="checkbox" id="ins1"><span>Робот целиком входит в куб 18 × 18 × 18″ без нажима; ничего не выдвигается на старте</span><code>R102 R103</code></label></li>
+    <li><label><input type="checkbox" id="ins2"><span>Ни в какой момент робот не больше 18 × 24 × 29″. У ШМЕЛЯ нет раскладных узлов, так что габарит всегда стартовый</span><code>R105</code></label></li>
+    <li><label><input type="checkbox" id="ins3"><span>Две таблички номера на противоположных сторонах, цвет альянса, белые цифры ≈57&nbsp;мм, видны с 12 футов</span><code>R401–R403</code></label></li>
+    <li><label><input type="checkbox" id="ins4"><span>Нет острых кромок: отверстия Ø14 и торцы поликарбоната зачищены</span><code>R201</code></label></li>
+    <li><label><input type="checkbox" id="ins5"><span>7 моторов и 1 серва, все из разрешённых списков, без доработок</span><code>R501–R504</code></label></li>
+    <li><label><input type="checkbox" id="ins6"><span>Один аккумулятор 3100-0012-0020 с предохранителем 20&nbsp;A, закреплён</span><code>R601 R604</code></label></li>
+    <li><label><input type="checkbox" id="ins7"><span>Выключатель Floodgate доступен снаружи и далеко от механизмов</span><code>R603</code></label></li>
+    <li><label><input type="checkbox" id="ins8"><span>Control Hub + один Expansion Hub, светодиоды видны</span><code>R606 R701</code></label></li>
+    <li><label><input type="checkbox" id="ins9"><span>Провода 12&nbsp;В — 18 AWG, красный «+», чёрный «−», без преобразователей</span><code>R609–R612</code></label></li>
+    <li><label><input type="checkbox" id="ins10"><span>Нет пневматики и накопителей давления</span><code>R801</code></label></li>
+    <li><label><input type="checkbox" id="ins11"><span>Выключенного робота можно снять с поля, мячи вынимаются руками (ролики проворачиваются)</span><code>R203</code></label></li>
+    <li><label><input type="checkbox" id="ins12"><span>Робот держит не больше 4 элементов: датчик останавливает интейк на 4-м</span><code>G407</code></label></li>
+    <li><label><input type="checkbox" id="ins13"><span>Wi-Fi: <code>&lt;номер&gt;-RC</code> и <code>&lt;номер&gt;-DS</code>; камера не стримит видео на пульт</span><code>R704 R705</code></label></li>
+  </ul>
+</section>
+
+<section id="tune">
+  <h2>Настройка на поле</h2>
+  <div class="grid2">
+    <div class="card"><h3>Флайвил и прицел</h3><ul class="tight" style="margin-top:8px">
+      <li>Начните с 3000&nbsp;об/мин и стреляйте с 1,5&nbsp;м от улья. Подберите скорость и запишите таблицу «расстояние → об/мин» по ty камеры.</li>
+      <li>Угол вылета 60° задан длиной капота. Каждые 5° — это 9,5&nbsp;мм дуги при R109: укоротите дугу, и угол станет положе.</li>
+      <li>После каждого TIP поднятой становится другая ячейка, в 18,8″ от первой. Наводитесь на её AprilTag.</li>
+      <li>Стрелять во внешние грани ячеек нельзя (G417): стреляйте только когда флайвил «ГОТОВ» и цель в прицеле.</li></ul></div>
+    <div class="card"><h3>Подача мячей</h3><ul class="tight" style="margin-top:8px">
+      <li>Если мяч не заходит на губу — проверьте высоту губы 8&nbsp;мм и мягкие ролики 15A (поджатие до 18&nbsp;мм).</li>
+      <li>Шлюз: <code>GATE_OPEN_MS</code> = 120&nbsp;мс. Если проходят 2 мяча — уменьшите, если ни одного — увеличьте.</li>
+      <li>Если палец не уходит под рампу — увеличьте <code>GATE_OPEN</code> на 0,02.</li>
+      <li>Порог датчика цвета <code>BALL_PRESENT_MM</code> подберите по телеметрии.</li></ul></div>
+  </div>
+</section>
+
+<section id="files">
+  <h2>Файлы проекта</h2>
+  <p class="prose">Всё лежит в репозитории, ветка <code>ccr-387867da-2qvthh</code>, папка <code>ftc/shmel/</code>. CAD параметрический: поменяйте число в <code>cad/robot.py</code> и перезапустите — модель, проверка правил, BOM и картинки пересчитаются.</p>
+  <div class="tbl"><table><thead><tr><th>Файл</th><th>Что это</th></tr></thead><tbody>
+    <tr><td><code>cad/out/shmel.step</code></td><td>Сборка STEP с именами и цветами деталей — откройте в Onshape, Fusion 360, SolidWorks или Inventor</td></tr>
+    <tr><td><code>cad/out/shmel.glb</code></td><td>Лёгкая 3D-модель (glTF) — откроется в любом просмотрщике 3D; на этой странице она же в виде <code>manual/shmel_glb.txt</code></td></tr>
+    <tr><td><code>cad/out/stl/*.stl</code></td><td>Печатные детали</td></tr>
+    <tr><td><code>cad/out/drill_template_L.svg</code>, <code>_R.svg</code></td><td>Шаблоны сверловки 1:1</td></tr>
+    <tr><td><code>cad/out/bom.csv</code></td><td>Спецификация для заказа (Excel/Google Sheets)</td></tr>
+    <tr><td><code>cad/out/rules.json</code></td><td>Результат проверки правил и геометрии подачи</td></tr>
+    <tr><td><code>cad/robot.py</code></td><td>Исходник CAD (CadQuery, Python)</td></tr>
+    <tr><td><code>cad/check_rules.py</code>, <code>cad/bom.py</code>, <code>cad/make_assets.py</code></td><td>Проверка правил, спецификация, шаблоны и STL</td></tr>
+    <tr><td><code>code/ShmelTeleOp.java</code></td><td>TeleOp для FTC SDK</td></tr>
+  </tbody></table></div>
+  <p class="muted" style="font-size:.86rem">Размеры покупных деталей сняты с официальных STEP-файлов goBILDA (габариты, посадки, положения валов). В модели они упрощены до формы и размеров, а для детальной картинки в своём CAD подставьте STEP производителя той же позиции.</p>
+</section>
+</main>
+</div>
+
+<footer>
+  Источники: <a href="https://ftc-resources.firstinspires.org/ftc/game/cm-html" target="_blank" rel="noopener">FTC 2026–27 Competition Manual (BIOBUZZ)</a> ·
+  <a href="https://www.gobilda.com/strafer-chassis-kit-104mm-gripforce-mecanum-wheels/" target="_blank" rel="noopener">goBILDA Strafer 3209-0001-0007</a> ·
+  <a href="https://www.revrobotics.com/rev-31-1595/" target="_blank" rel="noopener">REV Control Hub</a>. Правила могут обновляться (Team Updates) — сверяйтесь с актуальной версией перед инспекцией.
+</footer>
+
+<script>
+(function(){
+  var STEPS=[[1, "Рама шасси Strafer", 8], [2, "Приводные модули", 20], [3, "Колёса mecanum", 24], [4, "Боковые пластины: сверловка и подшипники", 32], [5, "Пластины на раму и стяжки", 37], [6, "Широкая рампа и воронка", 43], [7, "Узкая рампа, капот и стенки дорожки", 51], [8, "Конвейер R1–R3", 60], [9, "Интейк FR и его мотор", 67], [10, "Мотор конвейера", 70], [11, "Флайвил и его мотор", 77], [12, "Шлюз (gate)", 82], [13, "Электроника", 88], [14, "Проводка", 94], [15, "Таблички номера, загрузка, финальная проверка", 100]];
+  var KEY='shmel.done.v1', done={};
+  try{done=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){done={}}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}}
+  function refresh(){
+    var pct=0;
+    document.querySelectorAll('.step').forEach(function(el){
+      var n=el.getAttribute('data-step'), w=+el.getAttribute('data-w');
+      if(done[n]) pct+=w;
+      var d=document.querySelector('[data-dot="'+n+'"]'); if(d) d.classList.toggle('on',!!done[n]);
+    });
+    document.getElementById('pctAll').textContent=pct+'%';
+    document.getElementById('pbarAll').style.width=pct+'%';
+  }
+  document.querySelectorAll('[data-done]').forEach(function(cb){
+    var n=cb.getAttribute('data-done'); cb.checked=!!done[n];
+    cb.addEventListener('change',function(){done[n]=cb.checked;save();refresh()});
+  });
+  refresh();
+  var IK='shmel.inspect.v1', ins={};
+  try{ins=JSON.parse(localStorage.getItem(IK)||'{}')||{}}catch(e){ins={}}
+  document.querySelectorAll('#checklist input').forEach(function(cb){
+    cb.checked=!!ins[cb.id];
+    cb.addEventListener('change',function(){ins[cb.id]=cb.checked;try{localStorage.setItem(IK,JSON.stringify(ins))}catch(e){}});
+  });
+  var btn=document.getElementById('copyCode');
+  btn.addEventListener('click',function(){
+    var t=document.getElementById('codeBlock').innerText;
+    var ok=function(){btn.textContent='Скопировано'; setTimeout(function(){btn.textContent='Скопировать код'},1600)};
+    var fallback=function(){var r=document.createRange();r.selectNodeContents(document.getElementById('codeBlock'));var s=getSelection();s.removeAllRanges();s.addRange(r);btn.textContent='Выделено — нажмите Ctrl+C'};
+    try{navigator.clipboard.writeText(t).then(ok,fallback)}catch(e){fallback()}
+  });
+  window.SHMEL_STEPS=STEPS;
+})();
+</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+const STEPS=window.SHMEL_STEPS||[];
+const box=document.getElementById('viewerBox'), cv=document.getElementById('cv');
+const range=document.getElementById('stepRange'), out=document.getElementById('stepOut');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let renderer;
+try{renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:false})}catch(e){document.getElementById('loading').textContent='3D недоступно в этом браузере — показана картинка';throw e}
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.outputColorSpace=THREE.SRGBColorSpace; renderer.localClippingEnabled=true;
+const scene=new THREE.Scene();
+scene.add(new THREE.HemisphereLight(0xffffff,0x8899aa,1.5));
+const d1=new THREE.DirectionalLight(0xffffff,1.5); d1.position.set(400,900,-600); scene.add(d1);
+const d2=new THREE.DirectionalLight(0xffffff,0.6); d2.position.set(-600,300,500); scene.add(d2);
+const cam=new THREE.PerspectiveCamera(32,1,1,20000);
+const ctl=new OrbitControls(cam,cv); ctl.enableDamping=!reduce; ctl.dampingFactor=0.12;
+const clip=new THREE.Plane(new THREE.Vector3(-1,0,0),-2);
+let meshes=[], center=new THREE.Vector3(0,150,0), radius=600, step=15, hl=true, cut=false, noPlates=false;
+function bg(){renderer.setClearColor(getComputedStyle(document.documentElement).getPropertyValue('--viewer').trim()||'#e4e9ef')}
+bg(); matchMedia('(prefers-color-scheme: dark)').addEventListener('change',bg);
+new MutationObserver(bg).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+function size(){const r=box.getBoundingClientRect(); renderer.setSize(r.width,r.height,false); cam.aspect=r.width/r.height; cam.updateProjectionMatrix(); draw()}
+new ResizeObserver(size).observe(box);
+const VIEWS={iso:[1,0.75,-1.15],side:[1,0.02,0],top:[0,1,0.001],front:[0,0.15,-1],rear:[0,0.2,1]};
+function setView(v){const d=new THREE.Vector3(...VIEWS[v]).normalize(); cam.position.copy(center.clone().add(d.multiplyScalar(radius*2.4))); ctl.target.copy(center); ctl.update(); draw()}
+function apply(){
+  for(const m of meshes){
+    const s=m.userData.step, plate=/side_plate/.test(m.userData.nm);
+    m.visible = s<=step && !(noPlates&&plate);
+    const mat=m.material;
+    mat.color.copy(m.userData.c0);
+    mat.emissive.setHex(0x000000); mat.emissiveIntensity=0;
+    if(hl && s===step && step<15){mat.emissive.setHex(0x2f7bff); mat.emissiveIntensity=0.45}
+    else if(hl && s<step && step<15){mat.color.lerp(new THREE.Color(0xd8dde3),0.4)}
+    mat.clippingPlanes = cut ? [clip] : null;
+    mat.needsUpdate=true;
+  }
+  const t=STEPS.find(x=>x[0]===step);
+  out.innerHTML = step>=15 ? '<b>Шаг 15 из 15 · 100%</b> — готовый робот' : `<b>Шаг ${step} из 15 · ${t?t[2]:''}%</b> — ${t?t[1]:''}`;
+  draw();
+}
+let raf=0; function draw(){ if(raf) return; raf=requestAnimationFrame(()=>{raf=0; renderer.render(scene,cam)}) }
+ctl.addEventListener('change',draw);
+function loop(){ if(ctl.enableDamping){ctl.update()} requestAnimationFrame(loop) } loop();
+function onModel(g){
+  scene.add(g.scene);
+  g.scene.traverse(o=>{
+    if(!o.isMesh) return;
+    let p=o; while(p && !/^S\d\d_/.test(p.name||'')) p=p.parent;
+    const nm=p?p.name:(o.name||''); const s=parseInt(nm.slice(1,3),10)||0;
+    const mat=o.material.clone(); mat.side=THREE.DoubleSide; mat.metalness=Math.min(mat.metalness??0,0.25); mat.roughness=0.55;
+    if(mat.opacity<0.99){mat.transparent=true; mat.depthWrite=false}
+    o.material=mat; o.userData={step:s,nm,c0:mat.color.clone()}; meshes.push(o);
+  });
+  const b=new THREE.Box3().setFromObject(g.scene); b.getCenter(center); radius=b.getSize(new THREE.Vector3()).length()/2;
+  document.getElementById('fallback').hidden=true; document.getElementById('loading').hidden=true;
+  size(); setView('iso'); apply();
+}
+const failModel=()=>{document.getElementById('loading').textContent='Не удалось загрузить модель — показана картинка'};
+// GLB лежит рядом как base64-текст (shmel_glb.txt): так его отдаёт любой хостинг
+fetch('shmel_glb.txt').then(r=>{if(!r.ok) throw new Error(r.status); return r.text()}).then(t=>{
+  const s=atob(t.trim()); const u=new Uint8Array(s.length); for(let i=0;i<s.length;i++) u[i]=s.charCodeAt(i);
+  new GLTFLoader().parse(u.buffer,'',onModel,failModel);
+}).catch(failModel);
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('[data-view]').forEach(x=>x.setAttribute('aria-pressed','false')); b.setAttribute('aria-pressed','true'); setView(b.dataset.view)}));
+function toggle(id,fn){const b=document.getElementById(id); b.addEventListener('click',()=>{const v=b.getAttribute('aria-pressed')!=='true'; b.setAttribute('aria-pressed',String(v)); fn(v); apply()})}
+toggle('tCut',v=>cut=v); toggle('tPlates',v=>noPlates=v); toggle('tHl',v=>hl=v);
+range.addEventListener('input',()=>{step=+range.value; apply()});
+document.querySelectorAll('[data-show]').forEach(b=>b.addEventListener('click',()=>{
+  step=+b.dataset.show; range.value=step; apply(); document.getElementById('viewer').scrollIntoView({behavior:reduce?'auto':'smooth'})}));
+</script>

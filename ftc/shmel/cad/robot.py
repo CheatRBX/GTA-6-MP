@@ -61,7 +61,7 @@ M_FR = (184.0, 216.0)    # мотор интейка (ремень GT2 264 мм,
 M_CV = (120.0, 240.0)    # мотор конвейера (ремень GT2 264 мм)
 M_FW = (32.0, 248.0)     # мотор флайвила (ремень GT2 232 мм, межосевое 96)
 SUP1 = (16.0, 80.0)      # опорные стойки рампы REX 264 мм
-SUP2 = (-40.0, 108.0)
+SUP2 = (-48.0, 112.0)
 HOOD_S1 = (-128.0, 152.0)  # стойки рёбер капота
 HOOD_S2 = (-160.0, 184.0)
 SERVO_S = (-128.0, 104.0)  # стойка крепления сервы шлюза
@@ -371,7 +371,7 @@ def build_ramp():
         wall = box(-0.75, 0.75, 0, L, 0, 40).rotate((0, 0, 0), (0, 0, 1), -ang).translate((p0[0], p0[1], 0))
         add(f"S06_funnel_wall_{side}", on_ramp(wall), "poly", 6, "1117-0040-0352", note=f"отрезать {L:.0f} мм")
         # печатные держатели губы (крепятся к внутренней стенке рамы)
-        s_h = S_LIP - 40
+        s_h = s_of(144.0)            # напротив отверстия рамы №15 от заднего края (Y=+144)
         hx0, hx1 = (WIDE_HALF - 14, RAIL_X_IN) if sx > 0 else (-RAIL_X_IN, -WIDE_HALF + 14)
         pad = on_ramp(box(hx0, hx1, s_h - 14, s_h + 14, -2 * POLY_T - 6, -2 * POLY_T))
         y, zr = ramp_pt(s_h, -2 * POLY_T - 6)
@@ -640,6 +640,10 @@ def geometry_report():
         "conveyor M_CV-R1 (GT2 264)": cd(M_CV, R1),
         "flywheel M_FW-FW (GT2 232)": cd(M_FW, FW),
     }
+    grid_bad = [n for n, (y, z) in dict(FR=FR, R1=R1, R2=R2, R3=R3, FW=FW, M_FR=M_FR, M_CV=M_CV, M_FW=M_FW, SUP1=SUP1,
+                SUP2=SUP2, HOOD_S1=HOOD_S1, HOOD_S2=HOOD_S2, SERVO_S=SERVO_S, TOP_F=TOP_F, TOP_R=TOP_R).items()
+                if (y % 8) or (z % 8) or not (PL_Y0 < y < PL_Y1) or not (PL_Z0 < z < PL_Z1)]
+    rep["off_grid"] = grid_bad
     rep["gaps"] = {"FW-R3_surface_gap": round(cd(FW, R3) - R_GECKO96 - R_GECKO48, 2),
                    "FR-R1_surface_gap": round(cd(FR, R1) - R_GECKO72 - R_GECKO48, 2)}
     return rep
