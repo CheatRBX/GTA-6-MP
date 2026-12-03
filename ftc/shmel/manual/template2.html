@@ -181,14 +181,14 @@ footer{max-width:1180px;margin:40px auto 0;font-size:.84rem;color:var(--muted)}
   <div>
     <div class="eyebrow">FIRST Tech Challenge · BIOBUZZ 2026–27</div>
     <h1><span>ШМЕЛЬ</span></h1>
-    <p class="lead">Робот для улья HIVE и инструкция по сборке за 22 шага, от 0 до 100%. Собран из официальных 3D-моделей деталей goBILDA и REV. У каждого шага есть картинка деталей с количеством и разнесённый вид. Габариты и комплектация проверены по правилам.</p>
+    <p class="lead">Робот для улья HIVE с <b>закрытой поворотной турелью</b>: зубчатый венец под шутером поворачивает флайвил на ±30°, камера на турели сама держит цель. Инструкция — 23 шага от 0 до 100%, из официальных 3D-моделей goBILDA и REV. Габариты и комплектация проверены по правилам.</p>
     <div class="facts">
       <div class="fact"><b>{{W}} × {{L}} × {{H}} мм</b><span>{{W_IN}} × {{L_IN}} × {{H_IN}}″ — лимит 18″</span></div>
-      <div class="fact"><b>7 / 8 моторов</b><span>1 / 8 серв (R503)</span></div>
+      <div class="fact"><b>6 / 8 моторов</b><span>2 / 8 серв (R503)</span></div>
       <div class="fact"><b>4 POLLEN</b><span>вмещает ровно столько (G407)</span></div>
       <div class="fact"><b>${{TOTAL_A}}</b><span>всё с нуля, с пультом</span></div>
       <div class="fact"><b>${{TOTAL_B}}</b><span>докупить к набору goBILDA</span></div>
-      <div class="fact"><b>≈{{HOURS}} ч</b><span>сборка + ≈6 ч печати</span></div>
+      <div class="fact"><b>≈{{HOURS}} ч</b><span>сборка + ≈10 ч печати</span></div>
     </div>
     <div class="dl">
       <a class="btn dl-main" href="SHMEL_Instruction_RU.pdf" download>Скачать инструкцию PDF (A4)</a>
@@ -196,12 +196,12 @@ footer{max-width:1180px;margin:40px auto 0;font-size:.84rem;color:var(--muted)}
       <a class="btn" href="shopping_A.csv" download>Список покупок (CSV для Excel)</a>
     </div>
   </div>
-  <img class="hero-shot" src="img/hero_iso.jpg" alt="Робот ШМЕЛЬ в сборе: шасси Strafer, решётчатые стенки, флайвил, электроника REV" width="1400" height="1000">
+  <img class="hero-shot" src="img/hero_turret.jpg" alt="Робот ШМЕЛЬ в сборе: шасси Strafer, решётчатые стенки, поворотная турель с крышей-сотами, электроника REV" width="1400" height="1000">
 </header>
 
 <nav class="nav" aria-label="Разделы">
   <a href="#buy"><i>1</i><b>Что купить</b><span>список деталей с картинками и ценами</span></a>
-  <a href="#build"><i>2</i><b>Инструкция</b><span>22 шага, от 0 до 100%</span></a>
+  <a href="#build"><i>2</i><b>Инструкция</b><span>23 шага, от 0 до 100%</span></a>
   <a href="#model"><i>3</i><b>3D-модель</b><span>покрутить, разобрать по шагам</span></a>
   <a href="#wiring"><i>4</i><b>Проводка и код</b><span>порты, схема, TeleOp</span></a>
   <a href="#rules"><i>5</i><b>Правила</b><span>проверка и чек-лист инспекции</span></a>
@@ -224,6 +224,7 @@ footer{max-width:1180px;margin:40px auto 0;font-size:.84rem;color:var(--muted)}
       <li>Дрель, ступенчатое сверло 4–20 мм (или 14 мм), кернер, зенковка</li>
       <li>Нож для пластика, лобзик, напильник, наждачная бумага</li>
       <li>Строительный фен — по желанию, для изгиба капота</li>
+      <li>Ножовка по металлу — укоротить боковые стенки (шаг 5)</li>
       <li>Штангенциркуль, линейка, угольник, маркер</li>
       <li>3D-принтер, защитные очки</li></ul></div>
   </div>
@@ -232,7 +233,7 @@ footer{max-width:1180px;margin:40px auto 0;font-size:.84rem;color:var(--muted)}
 <section id="build" aria-label="Инструкция по сборке">
   <h2>Инструкция: от 0 до 100%</h2>
   <p class="prose">На каждом шаге сначала разложите детали из блока «Понадобится». Затем повторите сборку по разнесённому виду: синие пунктирные стрелки показывают, куда ставить деталь. После шага пройдите «Проверку» и поставьте галочку «готово» — прогресс сохранится в этом браузере.</p>
-  <div class="progress"><b id="pctAll">0%</b><div class="pbar"><i id="pbarAll"></i></div><span class="muted" id="stepsDone">0 / 22</span></div>
+  <div class="progress"><b id="pctAll">0%</b><div class="pbar"><i id="pbarAll"></i></div><span class="muted" id="stepsDone">0 / 23</span></div>
   <nav class="steplist" aria-label="Шаги">{{STEPLIST}}</nav>
   {{STEPS}}
 </section>
@@ -254,11 +255,12 @@ footer{max-width:1180px;margin:40px auto 0;font-size:.84rem;color:var(--muted)}
     <button class="btn" id="tExplode" aria-pressed="false" type="button">Разнести шаг</button>
     <button class="btn" id="tPlates" aria-pressed="false" type="button">Скрыть стенки</button>
   </div>
-  <div class="vstep"><input type="range" id="stepRange" min="1" max="22" value="22" aria-label="Шаг сборки"><output id="stepOut" for="stepRange"><b>Шаг 22 из 22</b> — готовый робот</output></div>
+  <div class="vstep"><input type="range" id="stepRange" min="1" max="23" value="23" aria-label="Шаг сборки"><output id="stepOut" for="stepRange"><b>Шаг 23 из 23</b> — готовый робот</output></div>
+  <div class="vstep"><input type="range" id="turretRange" min="-30" max="30" value="0" step="1" aria-label="Поворот турели"><output id="turretOut" for="turretRange"><b>Турель: 0°</b> — потяните, чтобы повернуть шутер</output></div>
   <div class="dims">
     <figure><img src="img/view_side.jpg" alt="Вид сбоку" loading="lazy" width="1400" height="1000"><figcaption>Сбоку: длина <b class="num">{{L}} мм</b>, высота <b class="num">{{H}} мм</b></figcaption></figure>
     <figure><img src="img/view_top.jpg" alt="Вид сверху" loading="lazy" width="1400" height="1000"><figcaption>Сверху: ширина <b class="num">{{W}} мм</b></figcaption></figure>
-    <figure><img src="img/hero_cut.jpg" alt="Разрез по центру" loading="lazy" width="1400" height="1000"><figcaption>Разрез: путь мяча от интейка к флайвилу</figcaption></figure>
+    <figure><img src="img/hero_cut.jpg" alt="Разрез по центру" loading="lazy" width="1400" height="1000"><figcaption>Разрез: путь мяча от интейка через ролик R1 в турель к флайвилу</figcaption></figure>
   </div>
 </section>
 
@@ -269,12 +271,20 @@ footer{max-width:1180px;margin:40px auto 0;font-size:.84rem;color:var(--muted)}
       <ol class="do">
         <li><b>Интейк FR</b> — 6 мягких роликов Gecko Ø72 затягивают мяч с пола.</li>
         <li><b>Рампа {{SLOPE}}°</b> с воронкой собирает мячи в одну линию.</li>
-        <li><b>Конвейер R1–R3</b> — ролики Gecko Ø48 на ремнях GT2, зоны захвата перекрываются.</li>
-        <li><b>Шлюз</b> — палец на серве держит мяч №1. Одно нажатие — один мяч.</li>
-        <li><b>Флайвил</b> — Gecko Ø96 и стальные маховики на моторе 6000 об/мин, капот R109.</li>
-        <li><b>Limelight 3A</b> наводит робота по AprilTag ячеек (ID 30–45).</li>
+        <li><b>Ролик R1 и колено</b> — мяч огибает ролик снизу и уходит вертикально вверх, в центр турели.</li>
+        <li><b>Турель</b> — подшипник Ø120, под ним зубчатый венец на 190 зубьев. Серва с латунной шестернёй поворачивает шутер на ±30°.</li>
+        <li><b>Закрытый шутер</b> — флайвил Gecko Ø96 на моторе 6000 об/мин, капот R109 и крыша-соты сверху. Мяч вылетает назад-вверх под {{EXIT}}°.</li>
+        <li><b>Шлюз</b> — лопатка на серве держит мяч №1 под флайвилом. Одно нажатие — один мяч.</li>
+        <li><b>Limelight 3A на турели</b> — смотрит туда же, куда стреляет, и доворачивает турель на AprilTag (ID 30–45).</li>
       </ol></div>
-    <div class="card"><h3>Почему 4 мяча</h3><p class="prose" style="margin:6px 0 0">После 4-го мяча на рампе остаётся {{FREE}} мм, а мячу нужно 71. Пятому некуда встать — лимит G407 соблюдается конструкцией. NECTAR (91 мм) робот не стреляет, а реверсом интейка выталкивает в GARDEN. PARK и LEAVE дают ещё 5 + 3 очка.</p></div>
+    <div class="card"><h3>Что тут крутого</h3><ul class="tight">
+      <li><b>Автоприцел:</b> X — турель сама держит ячейку HIVE по камере, даже когда робот едет.</li>
+      <li><b>Удержание по гироскопу:</b> робот разворачивается — турель крутится в обратную сторону и не теряет цель.</li>
+      <li><b>Выстрел только по готовности:</b> флайвил на скорости и цель в прицеле — геймпад вибрирует, лампа хаба зелёная.</li>
+      <li><b>Счёт мячей:</b> датчик в колене считает мячи, интейк сам останавливается на 4-м (G407).</li>
+      <li><b>Крыша-соты</b> в стиле BIOBUZZ закрывает флайвил сверху.</li>
+    </ul>
+    <h3 style="margin-top:14px">Почему 4 мяча</h3><p class="prose" style="margin:6px 0 0">Мяч №1 ждёт в турели, №2 — на ролике R1, №3 — на рампе, №4 — под роликом интейка. Пятому места нет, а датчик останавливает интейк на 4-м — лимит G407 соблюдается. NECTAR (91 мм) робот не стреляет, а реверсом интейка выталкивает в GARDEN.</p></div>
   </div>
 </section>
 
@@ -334,7 +344,7 @@ footer{max-width:1180px;margin:40px auto 0;font-size:.84rem;color:var(--muted)}
       .then(function(){setTimeout(function(){a.textContent=old;a.removeAttribute('aria-busy')},2500)});
   });
   // прогресс сборки
-  var KEY='shmel.v2.done', done={};
+  var KEY='shmel.v3.done', done={};
   try{done=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){done={}}
   function refresh(){
     var pct=0,n=0;
@@ -342,12 +352,12 @@ footer{max-width:1180px;margin:40px auto 0;font-size:.84rem;color:var(--muted)}
       var a=document.querySelector('[data-goto="'+k+'"]'); if(a) a.classList.toggle('done',!!done[k]);});
     pct=Math.min(100,Math.round(pct));
     document.getElementById('pctAll').textContent=pct+'%'; document.getElementById('pbarAll').style.width=pct+'%';
-    document.getElementById('stepsDone').textContent=n+' / 22';
+    document.getElementById('stepsDone').textContent=n+' / 23';
   }
   document.querySelectorAll('[data-done]').forEach(function(cb){var k=cb.dataset.done;cb.checked=!!done[k];
     cb.addEventListener('change',function(){done[k]=cb.checked;try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){};refresh()})});
   refresh();
-  var IK='shmel.v2.inspect', ins={}; try{ins=JSON.parse(localStorage.getItem(IK)||'{}')||{}}catch(e){ins={}}
+  var IK='shmel.v3.inspect', ins={}; try{ins=JSON.parse(localStorage.getItem(IK)||'{}')||{}}catch(e){ins={}}
   document.querySelectorAll('.cl input').forEach(function(cb){cb.checked=!!ins[cb.id];cb.addEventListener('change',function(){ins[cb.id]=cb.checked;try{localStorage.setItem(IK,JSON.stringify(ins))}catch(e){}})});
 })();
 </script>
@@ -371,7 +381,8 @@ const sun=new THREE.DirectionalLight(0xffffff,1.6); sun.position.set(-300,900,50
 scene.add(new THREE.HemisphereLight(0xffffff,0xb8c0cc,0.5));
 const cam=new THREE.PerspectiveCamera(30,1,1,20000);
 const ctl=new OrbitControls(cam,cv); ctl.enableDamping=!reduce;
-let inst=[], center=new THREE.Vector3(0,150,0), radius=600, step=22, exploded=false, noPlates=false, info={};
+let turretDeg=0; const turAxis=new THREE.Vector3(0,64.4,0);
+let inst=[], center=new THREE.Vector3(0,150,0), radius=600, step=23, exploded=false, noPlates=false, info={};
 const ghost=new THREE.Color(0xdfe3e8);
 function size(){const r=box.getBoundingClientRect();renderer.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.updateProjectionMatrix();draw()}
 new ResizeObserver(size).observe(box);
@@ -382,15 +393,19 @@ function apply(){
   for(const o of inst){
     const u=o.userData.inst, plate=/^side_plate/.test(u.name);
     o.visible=u.step<=step && !(noPlates&&plate);
-    o.position.copy(o.userData.p0);
-    const cur=u.step===step && step<22;
+    o.position.copy(o.userData.p0); o.quaternion.copy(o.userData.q0);
+    if(u.step>=15 && u.step<=19 && turretDeg){            // поворотная часть турели — вокруг вертикальной оси
+      const q=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),THREE.MathUtils.degToRad(turretDeg));
+      o.position.sub(turAxis).applyQuaternion(q).add(turAxis); o.quaternion.premultiply(q);
+    }
+    const cur=u.step===step && step<23;
     if(cur && exploded && info[u.name]){const e=info[u.name];o.position.add(new THREE.Vector3(e[0],e[1],e[2]))}
     o.traverse(c=>{if(!c.isMesh)return; const m=c.material; m.color.copy(c.userData.c0);
       m.emissive.setHex(0x000000); m.emissiveIntensity=0;
-      if(step<22 && u.step<step) m.color.lerp(ghost,0.35);
+      if(step<23 && u.step<step) m.color.lerp(ghost,0.35);
       if(cur){m.emissive.setHex(0x1f63e0); m.emissiveIntensity=0.25}});
   }
-  out.innerHTML= step>=22?'<b>Шаг 22 из 22</b> — готовый робот':`<b>Шаг ${step} из 22</b> — ${TITLES[step]||''}`;
+  out.innerHTML= step>=23?'<b>Шаг 23 из 23</b> — готовый робот':`<b>Шаг ${step} из 23</b> — ${TITLES[step]||''}`;
   draw();
 }
 let raf=0; function draw(){if(raf)return; raf=requestAnimationFrame(()=>{raf=0;renderer.render(scene,cam)})}
@@ -399,11 +414,12 @@ ctl.addEventListener('change',draw);
 const fail=()=>{loading.textContent='Не удалось загрузить модель — показана картинка'};
 Promise.all([fetch('shmel_web_glb.txt').then(r=>{if(!r.ok)throw 0;return r.text()}), fetch('instructions.json').then(r=>r.json())]).then(([t,data])=>{
   for(const it of data.instances) info[it.name]=it.explode;
+  if(data.envelope&&data.envelope.turret) turAxis.set(0,data.envelope.turret.axis_y,0);
   const s=atob(t.trim()); const u=new Uint8Array(s.length); for(let i=0;i<s.length;i++) u[i]=s.charCodeAt(i);
   const L=new GLTFLoader(); L.setMeshoptDecoder(MeshoptDecoder);
   L.parse(u.buffer,'',g=>{
     scene.add(g.scene);
-    g.scene.traverse(o=>{const m=/^S(\d\d)\|([^|]+)\|/.exec(o.name||''); if(m&&!o.userData.inst){o.userData.inst={step:+m[1],name:m[2]};o.userData.p0=o.position.clone();inst.push(o);
+    g.scene.traverse(o=>{const m=/^S(\d\d)\|([^|]+)\|/.exec(o.name||''); if(m&&!o.userData.inst){o.userData.inst={step:+m[1],name:m[2]};o.userData.p0=o.position.clone();o.userData.q0=o.quaternion.clone();inst.push(o);
       o.traverse(c=>{if(c.isMesh){c.material=c.material.clone();c.material.side=THREE.DoubleSide;if(c.material.opacity<0.99){c.material.transparent=true;c.material.depthWrite=false}c.userData.c0=c.material.color.clone()}})}});
     for(const o of inst) if(o.userData.inst.step>=99) o.visible=false;
     scene.updateMatrixWorld(true);
@@ -416,5 +432,7 @@ document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',(
 function toggle(id,fn){const b=document.getElementById(id);b.addEventListener('click',()=>{const v=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(v));fn(v);apply()})}
 toggle('tExplode',v=>exploded=v); toggle('tPlates',v=>noPlates=v);
 range.addEventListener('input',()=>{step=+range.value;apply()});
+const tr=document.getElementById('turretRange'), trOut=document.getElementById('turretOut');
+tr.addEventListener('input',()=>{turretDeg=+tr.value;trOut.innerHTML=`<b>Турель: ${turretDeg>0?'+':''}${turretDeg}°</b> — ${Math.abs(turretDeg)>=30?'упор: дальше щёки заденут стенки':'поворот вокруг подшипника Ø120'}`;apply()});
 document.querySelectorAll('[data-show3d]').forEach(b=>b.addEventListener('click',()=>{step=+b.dataset.show3d;range.value=step;exploded=true;document.getElementById('tExplode').setAttribute('aria-pressed','true');apply();document.getElementById('model').scrollIntoView({behavior:reduce?'auto':'smooth'})}));
 </script>

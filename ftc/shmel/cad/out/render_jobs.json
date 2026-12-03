@@ -41,67 +41,79 @@
 },
 {
 "out": "step10a.jpg",
-"q": "step=10&az=-50&el=36&hide=side_plate_R&w=1400&h=1000"
+"q": "step=10&az=55&el=22&zoom=1.7&target=0,80,110&hide=side_plate_R&w=1400&h=1000"
 },
 {
 "out": "step11a.jpg",
-"q": "step=11&az=30&el=32&zoom=1.25&hide=side_plate_R&w=1400&h=1000"
+"q": "step=11&az=40&el=28&zoom=1.6&target=0,110,120&hide=side_plate_R&w=1400&h=1000"
 },
 {
 "out": "step12a.jpg",
-"q": "step=12&az=-12&el=16&w=1400&h=1000"
-},
-{
-"out": "step12b.jpg",
-"q": "step=12&az=192&el=16&w=1400&h=1000"
+"q": "step=12&az=78&el=26&w=1400&h=1000"
 },
 {
 "out": "step13a.jpg",
-"q": "step=13&az=78&el=26&w=1400&h=1000"
+"q": "step=13&az=-15&el=16&w=1400&h=1000"
+},
+{
+"out": "step13b.jpg",
+"q": "step=13&az=195&el=16&w=1400&h=1000"
 },
 {
 "out": "step14a.jpg",
-"q": "step=14&az=168&el=20&w=1400&h=1000"
+"q": "step=14&az=45&el=42&zoom=1.6&target=0,60,165&hide=side_plate_R|top_&w=1400&h=1000"
 },
 {
 "out": "step15a.jpg",
-"q": "step=15&az=18&el=22&w=1400&h=1000"
+"q": "step=15&az=40&el=38&zoom=1.9&target=0,64,172&hide=side_plate_R|top_&w=1400&h=1000"
 },
 {
 "out": "step16a.jpg",
-"q": "step=16&az=-55&el=32&hide=side_plate_R&w=1400&h=1000"
+"q": "step=16&az=30&el=26&zoom=1.5&target=0,30,220&hide=side_plate_R|top_&w=1400&h=1000"
 },
 {
 "out": "step17a.jpg",
-"q": "step=17&az=6&el=24&w=1400&h=1000"
+"q": "step=17&az=-35&el=22&zoom=1.5&target=0,60,230&hide=side_plate_R|top_&w=1400&h=1000"
 },
 {
 "out": "step18a.jpg",
-"q": "step=18&clip=15&az=0&el=8&zoom=2.3&target=-10,-95,140&fov=20&w=1400&h=1000"
+"q": "step=18&az=55&el=18&zoom=1.7&target=0,70,215&hide=side_plate_R|top_|turret_cheek_L&w=1400&h=1000"
 },
 {
 "out": "step18b.jpg",
-"q": "step=18&az=205&el=26&hide=side_plate_L|ramp_narrow|hood_arc|lane_wall_L&w=1400&h=1000"
+"q": "step=18&az=8&el=10&zoom=1.9&target=0,50,215&hide=side_plate_R|top_|turret_cheek_R|belt_flywheel|pulley_FW|pulley_motor_FW|^gate_servo$&w=1400&h=1000"
 },
 {
 "out": "step19a.jpg",
-"q": "step=19&az=200&el=20&w=1400&h=1000"
+"q": "step=19&az=-140&el=30&zoom=1.5&target=0,-10,250&hide=side_plate_L|top_&w=1400&h=1000"
 },
 {
 "out": "step20a.jpg",
-"q": "step=20&az=-35&el=22&w=1400&h=1000"
+"q": "step=20&az=200&el=20&w=1400&h=1000"
 },
 {
 "out": "step20b.jpg",
-"q": "step=20&az=212&el=22&w=1400&h=1000"
+"q": "step=20&az=-35&el=22&w=1400&h=1000"
 },
 {
-"out": "step22a.jpg",
-"q": "step=22&az=40&el=28&w=1400&h=1000"
+"out": "step21a.jpg",
+"q": "step=21&az=-35&el=22&w=1400&h=1000"
+},
+{
+"out": "step21b.jpg",
+"q": "step=21&az=212&el=22&w=1400&h=1000"
+},
+{
+"out": "step23a.jpg",
+"q": "step=23&az=40&el=28&w=1400&h=1000"
 },
 {
 "out": "hero_iso.jpg",
 "q": "step=99&mode=final&az=38&el=24&labels=0&w=1400&h=1000"
+},
+{
+"out": "hero_turret.jpg",
+"q": "step=99&mode=final&az=-150&el=48&zoom=1.55&target=0,10,215&labels=0&w=1400&h=1000"
 },
 {
 "out": "hero_rear.jpg",
@@ -165,19 +177,15 @@
 },
 {
 "out": "thumb_1516-4008-2640.png",
-"q": "mode=solo&solo=^standoff_sup1$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
+"q": "mode=solo&solo=^standoff_top_front$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
 },
 {
 "out": "thumb_2800-0004-0008.png",
-"q": "mode=solo&solo=^scr_so_sup1_1$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
+"q": "mode=solo&solo=^scr_so_top_front_1$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
 },
 {
 "out": "thumb_2800-0004-0010.png",
 "q": "mode=solo&solo=^scr_br_R_mid_0_88$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
-},
-{
-"out": "thumb_2800-0004-0012.png",
-"q": "mode=solo&solo=^scr_flywheel_1_0$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
 },
 {
 "out": "thumb_2800-0004-0030.png",
@@ -192,24 +200,24 @@
 "q": "mode=solo&solo=^ramp_wide$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
 },
 {
-"out": "thumb_1117-0088-0352.png",
-"q": "mode=solo&solo=^ramp_narrow$|^hood_arc$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
-},
-{
 "out": "thumb_1117-0040-0352.png",
-"q": "mode=solo&solo=^lane_wall_R$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
+"q": "mode=solo&solo=^funnel_wall_R$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
 },
 {
 "out": "thumb_PRINT-LIP-HANGER.png",
 "q": "mode=solo&solo=^lip_hanger_R$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
 },
 {
+"out": "thumb_PRINT-CHUTE.png",
+"q": "mode=solo&solo=^chute$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
+},
+{
 "out": "thumb_PRINT-HOOD-RIB.png",
-"q": "mode=solo&solo=^hood_rib_R$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
+"q": "mode=solo&solo=^hood_rib_L$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
 },
 {
 "out": "thumb_2106-4008-3120.png",
-"q": "mode=solo&solo=^shaft_R3$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
+"q": "mode=solo&solo=^shaft_R1$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
 },
 {
 "out": "thumb_3613-4008-0048.png",
@@ -221,18 +229,18 @@
 },
 {
 "out": "thumb_3422-4008-0020.png",
-"q": "mode=solo&solo=^pulley_R2_R$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
+"q": "mode=solo&solo=^pulley_R1_R$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
 },
 {
 "out": "thumb_3423-0006-0184.png",
-"q": "mode=solo&solo=^belt_R2R3$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
+"q": "mode=solo&solo=^belt_R1_FR$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
 },
 {
-"out": "thumb_3423-0006-0264.png",
-"q": "mode=solo&solo=^belt_conveyor$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
+"out": "thumb_3423-0006-0360.png",
+"q": "mode=solo&solo=^belt_motor_R1$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
 },
 {
-"out": "thumb_3423-0006-0232.png",
+"out": "thumb_3423-0006-0312.png",
 "q": "mode=solo&solo=^belt_flywheel$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
 },
 {
@@ -245,19 +253,11 @@
 },
 {
 "out": "thumb_5203-2402-0014.png",
-"q": "mode=solo&solo=^motor_conveyor$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
+"q": "mode=solo&solo=^motor_intake$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
 },
 {
 "out": "thumb_3613-0014-0096.png",
 "q": "mode=solo&solo=^gecko96_0$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
-},
-{
-"out": "thumb_3628-0032-0082.png",
-"q": "mode=solo&solo=^flywheel_0$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
-},
-{
-"out": "thumb_1313-1632-4008.png",
-"q": "mode=solo&solo=^flywheel_0_hub$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
 },
 {
 "out": "thumb_5203-2402-0001.png",
@@ -276,8 +276,44 @@
 "q": "mode=solo&solo=^gate_finger$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
 },
 {
-"out": "thumb_PRINT-SERVO-MOUNT.png",
-"q": "mode=solo&solo=^servo_mount$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
+"out": "thumb_PRINT-TURRET-DECK.png",
+"q": "mode=solo&solo=^turret_deck$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
+},
+{
+"out": "thumb_PRINT-DECK-BRACKET.png",
+"q": "mode=solo&solo=^deck_bracket_R_144$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
+},
+{
+"out": "thumb_1600-0001-0120.png",
+"q": "mode=solo&solo=^turret_bearing$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
+},
+{
+"out": "thumb_2305-0025-0048.png",
+"q": "mode=solo&solo=^turret_pinion$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
+},
+{
+"out": "thumb_PRINT-TURRET-GEAR.png",
+"q": "mode=solo&solo=^turret_base$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
+},
+{
+"out": "thumb_PRINT-TURRET-CLAMP.png",
+"q": "mode=solo&solo=^turret_clamp_0$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
+},
+{
+"out": "thumb_1116-0088-0232.png",
+"q": "mode=solo&solo=^turret_cheek_R$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
+},
+{
+"out": "thumb_PRINT-CHEEK-BRACKET.png",
+"q": "mode=solo&solo=^cheek_bracket_R$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
+},
+{
+"out": "thumb_2106-4008-1440.png",
+"q": "mode=solo&solo=^shaft_FW$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
+},
+{
+"out": "thumb_PRINT-ROOF.png",
+"q": "mode=solo&solo=^turret_roof$&step=99&bg=transparent&labels=0&az=35&el=25&fov=18&w=360&h=280&pr=2"
 },
 {
 "out": "thumb_1209-0001-0001.png",

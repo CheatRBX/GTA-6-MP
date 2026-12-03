@@ -96,6 +96,8 @@ M_BATT = mat("battery_wrap", (0.07, 0.07, 0.08, 1), 0.0, 0.6)
 M_GECKO_G = mat("gecko_green", (0.35, 0.72, 0.36, 1), 0.0, 0.7)
 M_GECKO_B = mat("gecko_black", (0.08, 0.08, 0.085, 1), 0.0, 0.75)
 M_YELLOW = mat("gobilda_yellow", (1.0, 0.76, 0.0, 1), 0.0, 0.45)
+M_GEAR = mat("petg_amber", (0.98, 0.6, 0.1, 1), 0.0, 0.45)
+M_ROOF = mat("petg_honey", (1.0, 0.78, 0.12, 1), 0.0, 0.5)
 
 # =========================================================================== прототипы
 PROTOS = OrderedDict()
@@ -227,7 +229,7 @@ def canon(sku):
         m = M(Z2X) @ M(t=(-28.15, -23.8, -37.5))
     elif sku == "3422-4008-0020":     # ступица со стопорными винтами на X=0, фланец X=17.5
         m = M(t=(1.0, 0, 0)) @ M(Y2X) @ M(t=(37.0, 0, -14.11))
-    elif sku == "2106-4008-3120":     # X 0..312.7, E-клипса у X≈4
+    elif sku in ("2106-4008-3120", "2106-4008-1440"):     # X 0..L, E-клипса у X≈4
         m = M(Y2X) @ M(t=(43.35, -23.1, -6.97))
     elif sku == "1516-4008-2640":
         m = M(Y2X)
@@ -359,9 +361,12 @@ def build_plates():
             # координаты производителя: x = z - 80, z = y + 208
             c = cq.Workplane("XZ").center(z - (R.PL_Z0 + 4), y - (R.PL_Y0 + 4)).circle(7.0).extrude(-4).translate((0, -0.5, 0))
             cut = c if cut is None else cut.union(c)
+        # v3: отпилить 2 верхних ряда (верх пластины 308 -> 292); производитель: x = z - 80
+        trim = cq.Workplane("XY").box(40, 30, 460, centered=False).translate((R.PLATE_TOP - 80.0, -15, -20))
+        cut = cut.union(trim)
         s2 = BRepAlgoAPI_Cut(s, cut.val().wrapped).Shape()
         p = Proto(f"plate_{side}", compound([s2]), [(s2, M_ALU)], "1116-0232-0424",
-                  "Пластина 1116-0232-0424 (рассверлена)")
+                  "Пластина 1116-0232-0424 (рассверлена и укорочена)")
         PROTOS[p.key] = p
         place(p, plate_trsf(side), f"side_plate_{side}", 6, (0, 0, 140), group=f"plate_{side}")
     # подшипники (шаг 7)
@@ -409,19 +414,18 @@ def build_brackets_and_standoffs():
         for i, (bn, y0, y1, ph, rh) in enumerate(BRACKETS):
             p = cq_proto(f"bracket_{side}_{bn}", bracket_shape(side, y0, y1, ph, rh), M_PRINT, "PRINT-PLATE-BRACKET",
                          "Уголок пластины (печать)")
-            place(p, np.eye(4), f"bracket_{side}_{bn}", 8, (sx * 50, 0, 30), group="bracket")
+            place(p, np.eye(4), f"bracket_{side}_{bn}", 6, (sx * 50, 0, 30), group="bracket")
             for (yy, zz) in ph:   # винт изнутри робота сквозь пластину и уголок, гайка снаружи
-                screw("2800-0004-0010", (sx * R.PL_X, yy, zz), (sx, 0, 0), f"scr_br_{side}_{bn}_{int(yy)}_{int(zz)}", 8,
+                screw("2800-0004-0010", (sx * R.PL_X, yy, zz), (sx, 0, 0), f"scr_br_{side}_{bn}_{int(yy)}_{int(zz)}", 6,
                       (-sx * 40, 0, 0))
-                nut((sx * (XO + 5), yy, zz), (sx, 0, 0), f"nut_br_{side}_{bn}_{int(yy)}_{int(zz)}", 8, (sx * 40, 0, 0))
+                nut((sx * (XO + 5), yy, zz), (sx, 0, 0), f"nut_br_{side}_{bn}_{int(yy)}_{int(zz)}", 6, (sx * 40, 0, 0))
             for yy in rh:         # винт сверху в полку рамы, гайка внутри рамы (снизу)
-                screw("2800-0004-0010", (sx * 148, yy, R.RAIL_Z1 + 4), (0, 0, -1), f"scr_rail_{side}_{bn}_{int(yy)}", 8,
+                screw("2800-0004-0010", (sx * 148, yy, R.RAIL_Z1 + 4), (0, 0, -1), f"scr_rail_{side}_{bn}_{int(yy)}", 6,
                       (0, 0, 40))
-                nut((sx * 148, yy, R.RAIL_Z1 - 2.5), (0, 0, -1), f"nut_rail_{side}_{bn}_{int(yy)}", 8, (0, 0, -30))
+                nut((sx * 148, yy, R.RAIL_Z1 - 2.5), (0, 0, -1), f"nut_rail_{side}_{bn}_{int(yy)}", 6, (0, 0, -30))
     # стяжки REX 264 (шаг 9) и их винты
     sp = vendor_proto("v_1516", "1516-4008-2640")
-    for nm, p, st in (("sup1", R.SUP1, 9), ("sup2", R.SUP2, 9), ("top_front", R.TOP_F, 9), ("top_rear", R.TOP_R, 9),
-                      ("hood1", R.HOOD_S1, 11), ("hood2", R.HOOD_S2, 11), ("servo", R.SERVO_S, 19)):
+    for nm, p, st in (("top_front", R.TOP_F, 8), ("top_rear", R.TOP_R, 8)):
         place(sp, axis_place("1516-4008-2640", -R.PL_X, p[0], p[1]), f"standoff_{nm}", st, (0, 0, 70),
               sku="1516-4008-2640", group=f"standoff_{st}")
         for sx in (-1, 1):
@@ -454,75 +458,80 @@ def poly_piece(key, sku, x0, x1, z0, z1, extra_cut=None, title=None):
 
 
 def build_ramp():
+    """v3: короткая широкая рампа (губа -> колено у R1) + воронка + держатели губы"""
     RM = ramp_M()
-    # 1) широкая рампа: 216 x 124, губа (край листа) на s = S_LIP
-    wide = poly_piece("ramp_wide", "1117-0216-0352", -4, 212, -4, 120, title="Широкая рампа 216×124")
+    s_top = R.s_of(R.R1[0] - (R.WRAP_R + R.BALL_R) * R.N[0])        # конец прямой рампы (касание пути вокруг R1)
+    L = R.S_LIP - s_top
+    wide = poly_piece("ramp_wide", "1117-0216-0352", -4, 212, -4, -4 + L, title=f"Широкая рампа 216×{L:.0f}")
     Mv = np.eye(4)
     Mv[:3, :3] = [[1, 0, 0], [0, 0, -1], [0, 1, 0]]
-    Mv[:3, 3] = (-104.0, R.S_LIP - 4.0 + 0.0, -3.0)
-    Mv[1, 3] = R.S_LIP - 4.0
-    # vendor z=-4 -> s=S_LIP ; s = (S_LIP-4) - z
-    place(wide, RM @ Mv, "ramp_wide", 10, (0, 0, 120), group="ramp_wide")
-    # 2) держатели губы (печать) + винты
+    Mv[:3, 3] = (-104.0, R.S_LIP - 4.0, -3.0)
+    place(wide, RM @ Mv, "ramp_wide", 9, (0, 0, 120), group="ramp_wide")
     for side, sx in (("L", -1), ("R", 1)):
         p = cq_proto(f"lip_hanger_{side}", lip_hanger(side), M_PRINT, "PRINT-LIP-HANGER", "Держатель губы (печать)")
-        place(p, np.eye(4), f"lip_hanger_{side}", 10, (sx * 60, 0, 0), group="lip_hanger")
-        ya = 144.0
+        place(p, np.eye(4), f"lip_hanger_{side}", 9, (sx * 60, 0, 0), group="lip_hanger")
         for zz in (44.0, 60.0):
-            screw("2800-0004-0010", (sx * (R.RAIL_X_IN - 6), ya, zz), (sx, 0, 0), f"scr_lh_{side}_{int(zz)}", 10,
+            screw("2800-0004-0010", (sx * (R.RAIL_X_IN - 6), 144.0, zz), (sx, 0, 0), f"scr_lh_{side}_{int(zz)}", 9,
                   (-sx * 40, 0, 0))
-    # 3) стенки воронки — куски полосы 40 мм длиной 130, повернуты в плоскости рампы
     for side, sx in (("L", -1), ("R", 1)):
-        p0 = np.array([sx * (R.LANE_HALF + 0.75), R.S_NARROW_END + 2])
+        p0 = np.array([sx * (R.LANE_HALF + 0.75), s_top + 2])
         p1 = np.array([sx * (R.WIDE_HALF - 0.75), R.S_LIP - 3])
-        L = float(np.linalg.norm(p1 - p0))
-        piece = poly_piece(f"funnel_wall_{side}", "1117-0040-0352", -4, 36, -4, -4 + L,
-                           title=f"Стенка воронки {L:.0f} мм")
-        # vendor: X -> w (0..40), Y(толщина) -> поперёк, Z -> вдоль стенки
+        Lw = float(np.linalg.norm(p1 - p0))
+        piece = poly_piece(f"funnel_wall_{side}", "1117-0040-0352", -4, 36, -4, -4 + Lw,
+                           title=f"Стенка воронки {Lw:.0f} мм")
         Mw = np.eye(4)
         Mw[:3, :3] = [[0, 1, 0], [0, 0, 1], [1, 0, 0]]
         Mw[:3, 3] = (-0.75, 4.0, 4.0 - 1.5)
         ang = math.degrees(math.atan2(p1[0] - p0[0], p1[1] - p0[1]))
-        Rw = M(rot_axis((0, 0, 1), -ang))
-        place(piece, RM @ M(t=(p0[0], p0[1], 0)) @ Rw @ Mw, f"funnel_wall_{side}", 10, (sx * 50, 0, 60),
-              group="funnel_wall")
-    # 4) узкая рампа (плоская часть 200 мм) + капот (изгиб R109) — одна полоса 88×264
-    _, _, s_fing, _ = R.gate_geometry()
-    slot = cq.Workplane("XY").box(9, 10, 18, centered=False).translate((40 - 1 + 2.7 - 4.5 + 1, -5, 196 - (s_fing + 4)))
-    narrow = poly_piece("ramp_narrow", "1117-0088-0352", -4, 84, -4, 196, extra_cut=slot,
-                        title="Узкая рампа 88×264 (с капотом)")
-    Mn = np.eye(4)
-    Mn[:3, :3] = [[1, 0, 0], [0, 0, -1], [0, 1, 0]]
-    Mn[:3, 3] = (-40.0, 196.0, -1.5)
-    place(narrow, RM @ Mn, "ramp_narrow", 11, (0, 0, 120), group="ramp_narrow")
-    a_foot = math.degrees(math.atan2(-R.N[1], -R.N[0]))
-    a_exit = -90.0 - R.EXIT_DEG
-    hood = R.arc_band(R.FW[0], R.FW[1], R.HOOD_R, R.HOOD_R + R.POLY_T, a_exit, a_foot, -R.LANE_HALF, R.LANE_HALF)
-    hood = hood.cut(R.on_ramp(R.box(-1.5, 7.5, -14, 0.5, -6, 3)))
-    hp = cq_proto("hood_arc", hood, M_POLY, "1117-0088-0352", "Капот (часть полосы, изогнута)")
-    place(hp, np.eye(4), "hood_arc", 11, (0, -40, 90), group="ramp_narrow")
-    # 5) стенки дорожки
-    win = cq.Workplane("XY").box(12, 10, 20, centered=False).translate((10 - 4 + 4 - 6 + 12 - 12 + 4, -5, 196 - 172 - 10))
-    for side, sx in (("L", -1), ("R", 1)):
-        piece = poly_piece(f"lane_wall_{side}", "1117-0040-0352", -4, 36, -4, 188,
-                           extra_cut=win if side == "L" else None, title="Стенка дорожки 192 мм")
-        Mw = np.eye(4)
-        if sx > 0:
-            Mw[:3, :3] = [[0, -1, 0], [0, 0, -1], [1, 0, 0]]
-            Mw[:3, 3] = (R.LANE_HALF + 1.5, 196.0, 4.0)
-        else:
-            Mw[:3, :3] = [[0, -1, 0], [0, 0, -1], [1, 0, 0]]
-            Mw[:3, 3] = (-R.LANE_HALF, 196.0, 4.0)
-        place(piece, RM @ Mw, f"lane_wall_{side}", 11, (sx * 60, 0, 40), group="lane_wall")
-    # 6) рёбра капота (печать)
-    for side, sx in (("L", -1), ("R", 1)):
-        x0, x1 = (R.LANE_HALF + 1.5, R.LANE_HALF + 7.5) if sx > 0 else (-R.LANE_HALF - 7.5, -R.LANE_HALF - 1.5)
-        rib = R.arc_band(R.FW[0], R.FW[1], R.HOOD_R + R.POLY_T, R.HOOD_R + 18, a_exit - 4, a_foot + 6, x0, x1)
-        for p in (R.HOOD_S1, R.HOOD_S2):
-            rib = rib.cut(cq.Workplane("YZ").center(p[0], p[1]).circle(4.2).extrude(x1 - x0 + 2).translate((x0 - 1, 0, 0)))
-        pr = cq_proto(f"hood_rib_{side}", rib, M_PRINT, "PRINT-HOOD-RIB", "Ребро капота (печать)")
-        place(pr, np.eye(4), f"hood_rib_{side}", 11, (sx * 50, 0, 50), group="hood_rib")
+        place(piece, RM @ M(t=(p0[0], p0[1], 0)) @ M(rot_axis((0, 0, 1), -ang)) @ Mw, f"funnel_wall_{side}", 9,
+              (sx * 50, 0, 60), group="funnel_wall")
 
+
+def chute_shape():
+    """печатное колено: дно по дуге вокруг R1 (путь центра мяча — радиус WRAP_R) -> вертикальная задняя стенка"""
+    cy, cz = R.R1
+    rf = R.WRAP_R + R.BALL_R
+    a_in = 360.0 + math.degrees(math.atan2(-R.N[1], -R.N[0]))      # 243.4° — начало обхвата
+
+    def arc(r, n=40):
+        return [(cy + r * math.cos(math.radians(180.0 + (a_in - 180.0) * k / n)),
+                 cz + r * math.sin(math.radians(180.0 + (a_in - 180.0) * k / n))) for k in range(n + 1)]
+    y_back, top = cy - rf, R.DECK_Z[0]
+    floor = cq.Workplane("YZ").polyline([(y_back - 3, top)] + arc(rf + 3) + arc(rf)[::-1] + [(y_back, top)]).close() \
+        .extrude(2 * R.LANE_HALF + 6).translate((-R.LANE_HALF - 3, 0, 0))
+    side = [(y_back - 3, top), (cy - 31.0, top)] + arc(31.0) + arc(rf + 3)[::-1]
+    sh = floor
+    for x0 in (R.LANE_HALF, -R.LANE_HALF - 3):
+        sh = sh.union(cq.Workplane("YZ").polyline(side).close().extrude(3).translate((x0, 0, 0)))
+    fl = cq.Workplane("XY").box(152, 14, 4, centered=False).translate((-76, y_back - 3, top - 4))
+    for xx in (-70.0, 70.0):
+        fl = fl.cut(cq.Workplane("XY").center(xx, y_back + 4).circle(2.1).extrude(10).translate((0, 0, top - 6)))
+    sh = sh.union(fl)
+    b2 = ball_pos(2)
+    sh = sh.cut(cq.Workplane("YZ").center(b2[1], b2[2]).rect(16, 10).extrude(10).translate((-R.LANE_HALF - 5, 0, 0)))
+    return sh
+
+
+def ball_pos(k):
+    """центры мячей при полной загрузке (4 шт.): №1 в турели над шлюзом, №2 на ролике R1, №3 на рампе, №4 у интейка"""
+    cy, cz = R.R1
+    if k == 1:
+        return (0.0, R.TURRET_Y, R.BALL1_Z)
+    vert = R.BALL1_Z - cz                                   # вертикальный участок от конца обхвата до мяча №1
+    a2 = 180.0 + math.degrees((71.1 - vert) / R.WRAP_R)
+    if k == 2:
+        return (0.0, cy + R.WRAP_R * math.cos(math.radians(a2)), cz + R.WRAP_R * math.sin(math.radians(a2)))
+    a_in = 360.0 + math.degrees(math.atan2(-R.N[1], -R.N[0]))   # 243.4°
+    rest = 71.1 - math.radians(a_in - a2) * R.WRAP_R          # остаток пути от точки касания вниз по рампе
+    s_t = R.s_of(cy - R.WRAP_R * R.N[0] - R.BALL_R * R.N[0])
+    s = s_t + rest + (k - 3) * 71.1
+    y, z = R.ramp_pt(s, R.BALL_R)
+    return (0.0, y, z)
+
+
+def build_chute():
+    p = cq_proto("chute", chute_shape(), M_PRINT, "PRINT-CHUTE", "Колено подачи (печать)")
+    place(p, np.eye(4), "chute", 10, (0, 0, -60))
 
 def lip_hanger(side):
     sx = 1 if side == "R" else -1
@@ -575,25 +584,17 @@ def belt(name, side, p1, p2, step, sku, explode):
 
 
 def build_conveyor():
+    """v3: один ролик R1 — мяч огибает его снизу и уходит вертикально вверх в турель"""
     g48 = vendor_proto("v_gecko48", "3613-4008-0048", mat_fn=gecko_mat(True))
     col = vendor_proto("v_collar", "2923-1024-4008")
-    for nm, p, wheels in (("R1", R.R1, (-42, -14, 14, 42)), ("R2", R.R2, (-14, 14)), ("R3", R.R3, (-14, 14))):
-        mode = "center" if nm in ("R1", "R2") else "clip_left"
-        shaft(f"shaft_{nm}", p[0], p[1], 12, mode, -1)
-        for i, xc in enumerate(wheels):
-            place(g48, axis_place("3613-4008-0048", xc, p[0], p[1]), f"gecko48_{nm}_{i}", 12, (0, 0, 60),
-                  sku="3613-4008-0048", group="gecko48")
-        cx = [wheels[0] - 8 - 5.6] + [(a + b) / 2 for a, b in zip(wheels, wheels[1:])] + [wheels[-1] + 8 + 5.6]
-        for j, c0 in enumerate(cx):
-            place(col, axis_place("2923-1024-4008", c0, p[0], p[1]), f"collar_{nm}_{j}", 12, (0, 0, 45),
-                  sku="2923-1024-4008", group="collar")
-    # шкивы и ремни конвейера (шаг 13)
-    pulley("pulley_R1_L", "L", R.R1[0], R.R1[1], 13, (-50, 0, 0))
-    pulley("pulley_R2_L", "L", R.R2[0], R.R2[1], 13, (-50, 0, 0))
-    pulley("pulley_R2_R", "R", R.R2[0], R.R2[1], 13, (50, 0, 0))
-    pulley("pulley_R3_R", "R", R.R3[0], R.R3[1], 13, (50, 0, 0))
-    belt("R1R2", "L", R.R1, R.R2, 13, "3423-0006-0184", (-90, 0, 0))
-    belt("R2R3", "R", R.R2, R.R3, 13, "3423-0006-0184", (90, 0, 0))
+    shaft("shaft_R1", R.R1[0], R.R1[1], 11, "center", -1)
+    wheels = (-14, 14)
+    for i, xc in enumerate(wheels):
+        place(g48, axis_place("3613-4008-0048", xc, R.R1[0], R.R1[1]), f"gecko48_R1_{i}", 11, (0, 0, 60),
+              sku="3613-4008-0048", group="gecko48")
+    for j, c0 in enumerate((wheels[0] - 8 - 5.6, 0.0, wheels[1] + 8 + 5.6)):
+        place(col, axis_place("2923-1024-4008", c0, R.R1[0], R.R1[1]), f"collar_R1_{j}", 11, (0, 0, 45),
+              sku="2923-1024-4008", group="collar")
 
 
 def motor(name, sku, side, y, z, step, explode):
@@ -628,145 +629,348 @@ def wheel_on_hub(gsku, hub_sku, xc, y, z, hub_side, name, step, explode, mat_fn=
 
 
 def build_intake():
-    shaft("shaft_FR", R.FR[0], R.FR[1], 14, "clip_right", -1)
+    shaft("shaft_FR", R.FR[0], R.FR[1], 12, "clip_right", -1)
     for i, xc in enumerate((-100, -60, -20, 20, 60, 100)):
         hs = 1 if xc > 0 else -1
-        wheel_on_hub("3632-0014-0072", "1309-0016-4008", xc, R.FR[0], R.FR[1], hs, f"gecko72_FR_{i}", 14, (0, 40, 40),
+        wheel_on_hub("3632-0014-0072", "1309-0016-4008", xc, R.FR[0], R.FR[1], hs, f"gecko72_FR_{i}", 12, (0, 40, 40),
                      mat_fn=gecko_mat(False))
-    motor("motor_intake", "5203-2402-0014", "L", R.M_FR[0], R.M_FR[1], 15, (110, 0, 0))
-    pulley("pulley_motor_FR", "L", R.M_FR[0], R.M_FR[1], 15, (-50, 0, 0))
-    pulley("pulley_FR_L", "L", R.FR[0], R.FR[1], 15, (-50, 0, 0))
-    belt("intake", "L", R.M_FR, R.FR, 15, "3423-0006-0264", (-90, 0, 0))
 
 
 def build_conveyor_motor():
-    motor("motor_conveyor", "5203-2402-0014", "R", R.M_CV[0], R.M_CV[1], 16, (-110, 0, 0))
-    pulley("pulley_motor_CV", "R", R.M_CV[0], R.M_CV[1], 16, (50, 0, 0))
-    pulley("pulley_R1_R", "R", R.R1[0], R.R1[1], 16, (50, 0, 0))
-    belt("conveyor", "R", R.M_CV, R.R1, 16, "3423-0006-0264", (90, 0, 0))
+    """v3: один мотор 435 об/мин крутит R1 (ремень 360 справа), R1 — интейк FR (ремень 184 слева)"""
+    motor("motor_intake", "5203-2402-0014", "R", R.M_IN[0], R.M_IN[1], 13, (-110, 0, 0))
+    pulley("pulley_motor_IN", "R", R.M_IN[0], R.M_IN[1], 13, (50, 0, 0))
+    pulley("pulley_R1_R", "R", R.R1[0], R.R1[1], 13, (50, 0, 0))
+    belt("motor_R1", "R", R.M_IN, R.R1, 13, "3423-0006-0360", (90, 0, 0))
+    pulley("pulley_R1_L", "L", R.R1[0], R.R1[1], 13, (-50, 0, 0))
+    pulley("pulley_FR_L", "L", R.FR[0], R.FR[1], 13, (-50, 0, 0))
+    belt("R1_FR", "L", R.R1, R.FR, 13, "3423-0006-0184", (-90, 0, 0))
 
 
-def build_flywheel():
-    shaft("shaft_FW", R.FW[0], R.FW[1], 17, "clip_left", -1)
-    for i, xc in enumerate((-16.0, 16.0)):
-        hs = 1 if xc > 0 else -1        # ступицы снаружи, головки винтов в зазоре 8 мм между колёсами
-        wheel_on_hub("3613-0014-0096", "1309-0016-4008", xc, R.FW[0], R.FW[1], hs, f"gecko96_{i}", 17, (0, 0, 70),
-                     mat_fn=gecko_mat(True))
-    for i, sx in enumerate((-1, 1)):
-        xc = sx * 57.0
-        wheel_on_hub("3628-0032-0082", "1313-1632-4008", xc, R.FW[0], R.FW[1], sx, f"flywheel_{i}", 17,
-                     (sx * 60, 0, 60), spin=45.0, pattern="32", screw_sku="2800-0004-0012")
-    motor("motor_flywheel", "5203-2402-0001", "R", R.M_FW[0], R.M_FW[1], 18, (-110, 0, 0))
-    pulley("pulley_motor_FW", "R", R.M_FW[0], R.M_FW[1], 18, (50, 0, 0))
-    pulley("pulley_FW_R", "R", R.FW[0], R.FW[1], 18, (50, 0, 0))
-    belt("flywheel", "R", R.M_FW, R.FW, 18, "3423-0006-0232", (90, 0, 0))
+# ================================================================ v3: ТУРЕЛЬ
+def T(u, v, z):
+    """СК турели (u — вдоль выстрела = назад робота, v — вправо) -> робот, турель в нулевом положении"""
+    return (v, R.TURRET_Y - u, z)
 
 
-def build_gate():
-    f_reach, s_ball1, s_finger, pivot = R.gate_geometry()
+def gear_ring(z0, h):
+    """зубчатый венец MOD 0.8, 190 зубьев (упрощённый трапециевидный профиль)"""
+    n, m = R.RING_T, R.RING_MOD
+    rp = n * m / 2
+    ra, rf = rp + m, rp - 1.25 * m
+    pts = []
+    for k in range(n):
+        a0 = 2 * math.pi * k / n
+        p = 2 * math.pi / n
+        for frac, r in ((0.0, rf), (0.22, rf), (0.34, ra), (0.66, ra), (0.78, rf)):
+            a = a0 + frac * p
+            pts.append((r * math.cos(a), r * math.sin(a)))
+    return cq.Workplane("XY").polyline(pts).close().extrude(h).translate((0, R.TURRET_Y, z0))
+
+
+def turret_servo_pos():
+    a = math.radians(-30.0)
+    return (R.GEAR_CD * math.cos(a), R.TURRET_Y + R.GEAR_CD * math.sin(a))
+
+
+def deck_shape():
+    z0, z1 = R.DECK_Z
+    ty = R.TURRET_Y
+    d = cq.Workplane("XY").box(210, 176, z1 - z0, centered=False).translate((-105, -16, z0))
+    d = d.cut(cq.Workplane("XY").center(0, ty).circle(66.0).extrude(20).translate((0, 0, z0 - 5)))
+    d = d.cut(cq.Workplane("XY").box(64, 44, 20, centered=False).translate((-32, 100, z0 - 5)))      # окно над R1
+    ring = cq.Workplane("XY").center(0, ty).circle(78.0).circle(71.6).extrude(6).translate((0, 0, z1))
+    d = d.union(ring)
+    sx, sy = turret_servo_pos()
+    cut = cq.Workplane("XY").box(42, 22, 30).rotate((0, 0, 0), (0, 0, 1), -120).translate((0, 0, 0))
+    c0 = np.array([sx, sy]) + 10.0 * np.array([-0.5, -0.866])
+    d = d.cut(cut.translate((c0[0], c0[1], z0 + 3)))
+    for (xx, yy) in ((-97, 0), (-97, 144), (97, 144), (97, 40), (-70, R.R1[0] - R.WRAP_R - R.BALL_R + 4),
+                     (70, R.R1[0] - R.WRAP_R - R.BALL_R + 4)):
+        d = d.cut(cq.Workplane("XY").center(xx, yy).circle(2.1).extrude(20).translate((0, 0, z0 - 5)))
+    return d
+
+
+def deck_bracket(side, yy):
+    """уголок плита турели -> боковая пластина (печать): 2 винта в сетку пластины, 1 — в плиту"""
+    sx = 1 if side == "R" else -1
+    z0 = R.DECK_Z[0]
+    xin = 100.0 if sx > 0 else 100.0
+    v = cq.Workplane("XY").box(4, 20, 30, centered=False).translate((R.PL_X - 4, yy - 10, z0 - 22))
+    h = cq.Workplane("XY").box(R.PL_X - xin + 8, 20, 4, centered=False).translate((xin - 8, yy - 10, z0 - 4))
+    b = v.union(h)
+    for zz in (144.0, 136.0):
+        b = b.cut(cq.Workplane("YZ").center(yy, zz).circle(2.1).extrude(10).translate((R.PL_X - 6, 0, 0)))
+    b = b.cut(cq.Workplane("XY").center(xin - 3, yy).circle(2.1).extrude(10).translate((0, 0, z0 - 6)))
+    if sx < 0:
+        b = b.mirror("YZ")
+    return b
+
+
+def build_turret_deck():
+    st = 14
+    dk = cq_proto("turret_deck", deck_shape(), M_PRINT, "PRINT-TURRET-DECK", "Плита турели (печать)")
+    place(dk, np.eye(4), "turret_deck", st, (0, 0, 80))
+    for side, sx in (("L", -1), ("R", 1)):
+        for yy in ((0.0, 144.0) if sx < 0 else (40.0, 144.0)):
+            p = cq_proto(f"deck_bracket_{side}_{int(yy)}", deck_bracket(side, yy), M_PRINT, "PRINT-DECK-BRACKET",
+                         "Уголок плиты турели (печать)")
+            place(p, np.eye(4), f"deck_bracket_{side}_{int(yy)}", st, (sx * 50, 0, 40), group="deck_bracket")
+            for zz in (144.0, 136.0):
+                screw("2800-0004-0010", (sx * XO, yy, zz), (-sx, 0, 0), f"scr_db_{side}_{int(yy)}_{int(zz)}", st,
+                      (sx * 40, 0, 0))
+    br = vendor_proto("v_1600", "1600-0001-0120")
+    place(br, M(t=(0, R.TURRET_Y, R.BEARING_Z[0])), "turret_bearing", st, (0, 0, 60), sku="1600-0001-0120")
+    # серва поворота: вал вверх, латунная шестерня 48 зубьев в зацеплении с венцом
+    sx_, sy_ = turret_servo_pos()
     sv = vendor_proto("v_servo", "2000-0025-0003")
-    Dy, Dz = R.D
-    Ny, Nz = R.N
-    Rm = np.array([[0, 0, 1], [Dy, Ny, 0], [Dz, Nz, 0]], float)
-    t = np.array([-6.0, pivot[0], pivot[1]]) - Rm @ np.array([-10.0, 0.0, 17.1])
-    place(sv, M(Rm, t), "gate_servo", 19, (-70, 0, -30), sku="2000-0025-0003")
+    Rz = rot_axis((0, 0, 1), -120.0)
+    t = np.array([sx_, sy_, R.GEAR_Z[0] + 4.5]) - Rz @ np.array([-10.0, 0.0, 17.1])
+    place(sv, M(Rz, t), "turret_servo", st, (0, 0, -60), sku="2000-0025-0003")
+    g = vendor_proto("v_2305", "2305-0025-0048")
+    place(g, M(t=(sx_, sy_, R.GEAR_Z[0] + 1.2)), "turret_pinion", st, (0, 0, 50), sku="2305-0025-0048")
+
+
+def build_turret_base():
+    st = 15
+    z0, z1 = R.GEAR_Z
+    ty = R.TURRET_Y
+    base = gear_ring(z0, 8.0).union(cq.Workplane("XY").center(0, ty).circle(74.0).extrude(z1 - z0 - 8.0)
+                                    .translate((0, 0, z0 + 8.0)))
+    base = base.cut(cq.Workplane("XY").center(0, ty).circle(46.0).extrude(30).translate((0, 0, z0 - 5)))
+    for sx in (-1, 1):                     # отверстия под уголки щёк (шаг 16)
+        for yy in (ty - 5.0, ty + 11.0):
+            base = base.cut(cq.Workplane("XY").center(sx * (R.CHEEK_IN + 2.5 + 8.0), yy).circle(2.1).extrude(30)
+                            .translate((0, 0, z0 - 5)))
+    # 3 лапки под внутреннее кольцо подшипника: сзади, справа, слева (при ±30° не заходят на ролик R1)
+    tab = cq.Workplane("XY").circle(64.5).circle(56.0).extrude(4).translate((0, 0, R.DECK_Z[0] + 2)) \
+        .intersect(cq.Workplane("XY").box(30, 200, 50).translate((0, -100, R.DECK_Z[0] + 10))) \
+        .union(cq.Workplane("XY").box(12, 8, z0 - R.DECK_Z[0] - 2, centered=False).translate((-6, -61.5, R.DECK_Z[0] + 2)))
+    tab = tab.cut(cq.Workplane("XY").center(0, -57.5).circle(2.1).extrude(60).translate((0, 0, R.DECK_Z[0] - 5)))
+    tp = cq_proto("turret_clamp", tab, M_PRINT, "PRINT-TURRET-CLAMP", "Лапка подшипника (печать)")
+    for k, ang in enumerate((-90.0, 0.0, 180.0)):            # мировые направления при нуле: назад, вправо, влево
+        a = math.radians(ang)
+        x, y = 57.5 * math.cos(a), ty + 57.5 * math.sin(a)
+        base = base.cut(cq.Workplane("XY").center(x, y).circle(2.1).extrude(60).translate((0, 0, R.DECK_Z[0] - 5)))
+        place(tp, M(rot_axis((0, 0, 1), ang + 90.0), (0, ty, 0)), f"turret_clamp_{k}", st, (0, 0, -50), group="clamp")
+        screw("2800-0004-0030", (x, y, z1), (0, 0, -1), f"scr_tb_{k}", st, (0, 0, 50))
+    bp = cq_proto("turret_base", base, M_GEAR, "PRINT-TURRET-GEAR", "Поворотное основание с венцом 190 зуб. (печать)")
+    place(bp, np.eye(4), "turret_base", st, (0, 0, 70))
+
+
+def cheek_trsf(side):
+    if side == "R":
+        Rm = np.array([[0, -1, 0], [0, 0, -1], [1, 0, 0]], float)
+        return M(Rm, (R.CHEEK_IN + 2.5, R.TURRET_Y + 77.0, 185.0))
+    Rm = np.array([[0, 1, 0], [0, 0, 1], [1, 0, 0]], float)
+    return M(Rm, (-R.CHEEK_IN - 2.5, R.TURRET_Y - 147.0, 185.0))
+
+
+def cheek_holes(side):
+    """отверстия Ø14 в координатах производителя пластины 1116-0088-0232 (X — высота, Z — длина)"""
+    xv = R.FW_Z - 185.0
+    if side == "R":
+        return [("FW", xv, 77.0 + R.FW_U), ("FWM", xv, 77.0 + R.FWM_U), ("GATE", 16.0, 40.0)]
+    return [("FW", xv, 224.0 - 77.0 - R.FW_U)]
+
+
+def build_turret_shooter():
+    from OCP.BRepAlgoAPI import BRepAlgoAPI_Cut
+    st = 16
+    yw, zw = R.TURRET_Y - R.FW_U, R.FW_Z
+    for side, sx in (("L", -1), ("R", 1)):
+        shape, meta = vendor.load("1116-0088-0232")
+        s = list(geom.solids(shape))[0]
+        cut = None
+        for nm, xv, zv in cheek_holes(side):
+            c = cq.Workplane("XZ").center(xv, zv).circle(7.0).extrude(-4).translate((0, -0.5, 0))
+            cut = c if cut is None else cut.union(c)
+        s2 = BRepAlgoAPI_Cut(s, cut.val().wrapped).Shape()
+        p = Proto(f"cheek_{side}", compound([s2]), [(s2, M_ALU)], "1116-0088-0232", "Щека турели 1116-0088-0232")
+        PROTOS[p.key] = p
+        place(p, cheek_trsf(side), f"turret_cheek_{side}", st, (sx * 70, 0, 40), group="cheek")
+        # уголок щека -> основание (печать), снаружи щеки
+        xo = R.CHEEK_IN + 2.5
+        b = cq.Workplane("XY").box(4, 30, 20, centered=False).translate((xo, R.TURRET_Y - 15, R.GEAR_Z[1])) \
+            .union(cq.Workplane("XY").box(12, 30, 4, centered=False).translate((xo, R.TURRET_Y - 15, R.GEAR_Z[1])))
+        for yy in (R.TURRET_Y - 5, R.TURRET_Y + 11):
+            b = b.cut(cq.Workplane("YZ").center(yy, 193.0).circle(2.1).extrude(10).translate((xo - 2, 0, 0)))
+            b = b.cut(cq.Workplane("XY").center(xo + 8, yy).circle(2.1).extrude(10).translate((0, 0, R.GEAR_Z[1] - 2)))
+        if sx < 0:
+            b = b.mirror("YZ")
+        bp = cq_proto(f"cheek_bracket_{side}", b, M_PRINT, "PRINT-CHEEK-BRACKET", "Уголок щеки (печать)")
+        place(bp, np.eye(4), f"cheek_bracket_{side}", st, (sx * 50, 0, 30), group="cheek_bracket")
+        bb = vendor_proto("v_1611", "1611-0514-4008")
+        x0 = (xo - 4.0) if sx > 0 else -(xo - 4.0)
+        place(bb, axis_place("1611-0514-4008", x0, yw, zw, flip=sx < 0), f"turret_bearing_FW_{side}", st,
+              (sx * 50, 0, 0), sku="1611-0514-4008", group="bearing")
+    sh = vendor_proto("v_shaft144", "2106-4008-1440")
+    place(sh, axis_place("2106-4008-1440", -(R.CHEEK_IN + 2.5 + 1.2) - 4.3, yw, zw), "shaft_FW", st, (-200, 0, 0),
+          sku="2106-4008-1440")
+    for i, xc in enumerate((-16.0, 16.0)):
+        hs = 1 if xc > 0 else -1
+        wheel_on_hub("3613-0014-0096", "1309-0016-4008", xc, yw, zw, hs, f"gecko96_{i}", st, (0, 0, 80),
+                     mat_fn=gecko_mat(True))
+
+
+def build_turret_motor():
+    st = 17
+    yw, ym, z = R.TURRET_Y - R.FW_U, R.TURRET_Y - R.FWM_U, R.FW_Z
+    xin, xo = R.CHEEK_IN, R.CHEEK_IN + 2.5
+    p = vendor_proto("v_5203-2402-0001", "5203-2402-0001", mat_fn=motor_mat)
+    place(p, M(t=(xin, ym, z)) @ canon("5203-2402-0001"), "motor_flywheel", st, (-130, 0, 0), sku="5203-2402-0001")
+    for k, (dy, dz) in enumerate(((8, 8), (8, -8), (-8, 8), (-8, -8))):
+        screw("2800-0004-0008", (xo, ym + dy, z + dz), (-1, 0, 0), f"scr_fwm_{k}", st, (45, 0, 0))
+    pl = vendor_proto("v_pulley", "3422-4008-0020")
+    for nm, y in (("pulley_motor_FW", ym), ("pulley_FW", yw)):
+        place(pl, axis_place("3422-4008-0020", xo + 2.0, y, z), nm, st, (50, 0, 0), sku="3422-4008-0020",
+              group=f"pulley_{st}")
+    xb = xo + 2.0 + BELT_DX - 3.0
+    shp = R.belt_x((ym, z), R.GT2_20T_PD / 2, (yw, z), R.GT2_20T_PD / 2, xb)
+    bp = cq_proto("belt_flywheel", shp, M_BELT, "3423-0006-0312", "Ремень GT2 312 мм")
+    place(bp, np.eye(4), "belt_flywheel", st, (90, 0, 0), sku="3423-0006-0312", group=f"belt_{st}")
+
+
+def gate_pivot():
+    """ось сервы шлюза: отверстие правой щеки (Z производителя 40, X 16)"""
+    return (R.TURRET_Y + 77.0 - 40.0, 185.0 + 16.0)
+
+
+def build_turret_hood_gate():
+    st = 18
+    yw, zw = R.TURRET_Y - R.FW_U, R.FW_Z
+    # капот: кусок широкого листа 1117-0216-0352, изогнут по R109 вокруг оси флайвила (впереди-сверху мяча)
+    hood = R.arc_band(yw, zw, 109.0, 109.0 + R.POLY_T, -25.0, 30.0, -45.0, 45.0)
+    py, pz = gate_pivot()
+    win = cq.Workplane("XY").box(34, 30, 30, centered=False).translate((13, yw + 100, zw - 40))
+    hood = hood.cut(win)
+    hp = cq_proto("hood", hood, M_POLY, "1117-0216-0352", "Капот (кусок широкого листа, изогнут R109)")
+    place(hp, np.eye(4), "hood", st, (0, 60, 40))
+    for side, sx, a0 in (("L", -1, -25.0), ("R", 1, 8.0)):
+        x0, x1 = (45.0, R.CHEEK_IN) if sx > 0 else (-R.CHEEK_IN, -45.0)
+        rib = R.arc_band(yw, zw, 109.0 + R.POLY_T, 116.0, a0, 30.0, x0, x1)
+        pr = cq_proto(f"hood_rib_{side}", rib, M_PRINT, "PRINT-HOOD-RIB", "Ребро капота (печать)")
+        place(pr, np.eye(4), f"hood_rib_{side}", st, (sx * 40, 30, 0), group="hood_rib")
+    # шлюз: серва снаружи правой щеки, вал внутрь (−X), лопатка над мячом №1
+    xo = R.CHEEK_IN + 2.5
+    sv = vendor_proto("v_servo", "2000-0025-0003")
+    Rg = np.array([[0, 0, -1], [1, 0, 0], [0, -1, 0]], float)
+    t = np.array([xo, py, pz]) - Rg @ np.array([-10.0, 0.0, 12.0])
+    place(sv, M(Rg, t), "gate_servo", st, (70, 0, 0), sku="2000-0025-0003")
     hub = vendor_proto("v_servohub", "1906-0025-0032")
-    place(hub, axis_place("1906-0025-0032", -6.0 + 1.1, pivot[0], pivot[1]), "gate_servohub", 19, (-40, 0, -20),
+    place(hub, axis_place("1906-0025-0032", xo - 5.1, py, pz, flip=True), "gate_servohub", st, (50, 0, 0),
           sku="1906-0025-0032")
-    # палец (печать): от оси вдоль +N на 41.5 мм, толщина 6 по X
-    fx0 = -6.0 + 1.1 + 4.6
-    finger = cq.Workplane("XY").box(6, 16, 41.5 + 8, centered=False).translate((0, -8, -8))
-    finger = finger.cut(cq.Workplane("YZ").circle(2.1).extrude(8).translate((-1, 0, 0)))
-    finger = finger.edges("|X").fillet(2.5)
-    Rf = np.array([[1, 0, 0], [0, Dy, Ny], [0, Dz, Nz]], float)
-    fM = M(Rf, (fx0, pivot[0], pivot[1]))
-    fp = cq_proto("gate_finger", finger, M_PRINT, "PRINT-GATE-FINGER", "Палец шлюза (печать)")
-    place(fp, fM, "gate_finger", 19, (-30, 0, 40))
-    # крепление сервы (печать)
-    mount = servo_mount(pivot)
-    mp = cq_proto("servo_mount", mount, M_PRINT, "PRINT-SERVO-MOUNT", "Крепление сервы (печать)")
-    place(mp, np.eye(4), "servo_mount", 19, (-70, 0, -50))
+    b1 = ball_pos(1)
+    tip = np.array([b1[1] + 4.0, b1[2] + R.BALL_R + 4.0])
+    d = tip - np.array([py, pz])
+    Lp = float(np.linalg.norm(d))
+    ang = math.degrees(math.atan2(d[1], d[0]))
+    paddle = cq.Workplane("XY").box(xo - 5.1 - 4.6 - 15.0, Lp + 8, 6).translate(((xo - 9.7 + 15.0) / 2, Lp / 2 - 4, 0)) \
+        .union(cq.Workplane("YZ").circle(16.0).extrude(4).translate((xo - 9.7 - 4, 0, 0)))
+    paddle = paddle.rotate((0, 0, 0), (1, 0, 0), ang - 90.0).translate((0, py, pz))
+    fp = cq_proto("gate_finger", paddle, M_PRINT, "PRINT-GATE-FINGER", "Лопатка шлюза (печать)")
+    place(fp, np.eye(4), "gate_finger", st, (40, 30, 30))
 
 
-def servo_mount(pivot):
-    """плита под ушки сервы (X -29..-23) с окном под корпус + рычаг до стяжки SERVO_S"""
-    Dy, Dz = R.D
-    Ny, Nz = R.N
+def honeycomb_roof():
+    z0, z1 = R.ROOF_Z
+    u0, u1 = 59.0, 151.0
+    w = R.CHEEK_IN + 2.5 + 2.5
+    y0, y1 = R.TURRET_Y - u1, R.TURRET_Y - u0
+    top = cq.Workplane("XY").box(2 * w, y1 - y0, z1 - z0, centered=False).translate((-w, y0, z0))
+    for sx in (-1, 1):
+        x0 = (R.CHEEK_IN + 2.5) if sx > 0 else -w
+        top = top.union(cq.Workplane("XY").box(2.5, y1 - y0, z0 - 250.0, centered=False).translate((x0, y0, 250.0)))
+        for uu in (67.0, 99.0, 131.0):
+            for zz in (257.0, 265.0):
+                top = top.cut(cq.Workplane("YZ").center(R.TURRET_Y - uu, zz).circle(2.1).extrude(10)
+                              .translate((sx * (R.CHEEK_IN + 1), 0, 0)))
+    hexes = None
+    r, dx = 6.0, 6.0 * math.sqrt(3) + 1.6
+    rows = int((y1 - y0 - 10) / (1.5 * r + 1.4))
+    for j in range(rows):
+        yy = y0 + 8 + j * (1.5 * r + 1.4)
+        off = (dx / 2) if j % 2 else 0.0
+        xx = -w + 8 + off
+        while xx < w - 8:
+            h = cq.Workplane("XY").polygon(6, 2 * r).extrude(1.2).translate((xx, yy, z1 - 1.2))
+            hexes = h if hexes is None else hexes.union(h)
+            xx += dx
+    return top.cut(hexes) if hexes is not None else top
 
-    def P(u, v):          # u — вдоль корпуса сервы (D), v — по нормали (N), от оси сервы
-        return (pivot[0] + u * Dy + v * Ny, pivot[1] + u * Dz + v * Nz)
-    # ушки сервы: X_v ±27.3 -> u в [-10-17.3, -10+37.3]
-    outline = [P(-20, -14), P(46, -14), P(46, 10.5), P(-20, 10.5)]
-    plate = cq.Workplane("YZ").polyline(outline).close().extrude(6).translate((-29.1, 0, 0))
-    win = cq.Workplane("YZ").polyline([P(-11, -11), P(31, -11), P(31, 11), P(-11, 11)]).close().extrude(8).translate((-30, 0, 0))
-    plate = plate.cut(win)
-    sy, sz = R.SERVO_S
-    a = P(-20, -14)
-    arm = cq.Workplane("YZ").polyline([a, P(-4, -14), (sy + 9, sz + 2), (sy, sz - 9), (sy - 9, sz), (sy - 2, sz + 9)]).close() \
-        .extrude(6).translate((-29.1, 0, 0))
-    ring = cq.Workplane("YZ").center(sy, sz).circle(9).extrude(6).translate((-29.1, 0, 0))
-    m = plate.union(arm).union(ring)
-    m = m.cut(cq.Workplane("YZ").center(sy, sz).circle(4.2).extrude(10).translate((-31, 0, 0)))
-    return m
+
+def build_turret_roof_camera():
+    st = 19
+    rp = cq_proto("roof", honeycomb_roof(), M_ROOF, "PRINT-ROOF", "Крыша-соты (печать)")
+    place(rp, np.eye(4), "turret_roof", st, (0, 0, 90))
+    for sx in (-1, 1):
+        for uu in (67.0, 99.0, 131.0):
+            for zz in (257.0, 265.0):
+                screw("2800-0004-0008", (sx * (R.CHEEK_IN + 2.5 + 2.5), R.TURRET_Y - uu, zz), (-sx, 0, 0),
+                      f"scr_roof_{sx}_{int(uu)}_{int(zz)}", st, (sx * 40, 0, 60))
+    # Limelight 3A на турели: смотрит назад (по выстрелу) и вверх на 20°
+    ll = vendor_proto("v_ll", "3122-0002-0001")
+    c, s = math.cos(math.radians(20)), math.sin(math.radians(20))
+    Rll = np.column_stack([(-1, 0, 0), (0, -c, s), (0, s, c)])
+    ly = R.TURRET_Y - 148.0
+    t = np.array([0.0, ly, 246.0]) - Rll @ np.array([79.5, 8.8, 16.2])
+    place(ll, M(Rll, t), "limelight", st, (0, -60, 30), sku="3122-0002-0001")
+    shelf = cq.Workplane("XY").box(2 * R.CHEEK_IN, 26, 4, centered=False).translate((-R.CHEEK_IN, ly - 2, 222.0))
+    for sx in (-1, 1):
+        x0 = (R.CHEEK_IN - 4) if sx > 0 else -R.CHEEK_IN
+        tab = cq.Workplane("XY").box(4, 26, 30, centered=False).translate((x0, ly - 2, 222.0))
+        for zz in (233.0, 241.0):
+            tab = tab.cut(cq.Workplane("YZ").center(ly + 11, zz).circle(2.1).extrude(10).translate((x0 - 2, 0, 0)))
+        shelf = shelf.union(tab)
+    mp = cq_proto("ll_mount", shelf, M_PRINT, "PRINT-LL-MOUNT", "Кронштейн Limelight на турели (печать)")
+    place(mp, np.eye(4), "ll_mount", st, (0, -40, -20))
+
+
+def build_turret():
+    build_turret_deck()
+    build_turret_base()
+    build_turret_shooter()
+    build_turret_motor()
+    build_turret_hood_gate()
+    build_turret_roof_camera()
+
+
+def place_centered(proto, Rm, center, name, step, explode, sku):
+    xs = geom.bbox(proto.shape)
+    c0 = np.array([(xs[0] + xs[3]) / 2, (xs[1] + xs[4]) / 2, (xs[2] + xs[5]) / 2])
+    place(proto, M(Rm, np.array(center) - Rm @ c0), name, step, explode, sku=sku)
 
 
 def build_electronics():
     xL, xR = -XO, XO
-    # Control Hub — снаружи правой пластины сзади (на стойках 6 мм)
     ch = vendor_proto("v_ch", "REV-31-1595", mat_fn=rev_mat)
     Rm = np.array([[0, 1, 0], [0, 0, 1], [1, 0, 0]], float)
     place(ch, M(Rm, (xR + 6, -138.5, 160.0)), "control_hub", 21, (90, 0, 0), sku="REV-31-1595")
     eh = vendor_proto("v_eh", "REV-31-1153", mat_fn=rev_mat)
     Rl = np.array([[0, -1, 0], [0, 0, 1], [-1, 0, 0]], float)
     place(eh, M(Rl, (xL - 6, -138.5, 209.5)), "expansion_hub", 21, (-90, 0, 0), sku="REV-31-1153")
-    # Аккумулятор в штатном креплении 1209-0001-0001 (снаружи левой пластины)
     bm = vendor_proto("v_battmount", "1209-0001-0001")
-    Rb = np.array([[0, 0, -1], [0, 1, 0], [1, 0, 0]], float)    # Z_v -> -X, Y_v -> Y, X_v -> Z
+    Rb = np.array([[0, 0, -1], [0, 1, 0], [1, 0, 0]], float)
     place(bm, M(Rb, (xL, -100.0, 130.0)), "battery_mount", 20, (-60, 0, 0), sku="1209-0001-0001")
     bt = vendor_proto("v_battery", "3100-0012-0020", color_override=M_BATT)
-    Rbt = np.array([[0, 0, 1], [1, 0, 0], [0, 1, 0]], float)    # X_v -> Y, Y_v -> Z, Z_v -> X (Z_v<0 = наружу)
-    # центр батареи: X_v -100.7..124.3 (центр 11.8), Y_v -20.7..23.6 (центр 1.45), Z_v -45.8..0
+    Rbt = np.array([[0, 0, 1], [1, 0, 0], [0, 1, 0]], float)
     t = np.array([xL - 8.0, -100.0, 130.0]) - Rbt @ np.array([11.8, 1.45, 0.0])
     place(bt, M(Rbt, t), "battery", 20, (-120, 0, 0), sku="3100-0012-0020")
-    # выключатель Floodgate — слева сзади вверху, клавиша наружу
+    # выключатель Floodgate — снаружи ПРАВОЙ пластины сзади вверху (над Control Hub), клавиша наружу
     sw = vendor_proto("v_switch", "3103-0005-0001")
-    Rs = np.array([[0, 0, -1], [1, 0, 0], [0, -1, 0]], float)
-    t = np.array([xL - 8.2, -186.0, 286.0])
-    place(sw, M(Rs, t), "power_switch", 20, (-60, 0, 0), sku="3103-0005-0001")
-    # Limelight 3A — справа сзади вверху, объектив назад-вверх 20°
-    ll = vendor_proto("v_ll", "3122-0002-0001")
-    c, s = math.cos(math.radians(20)), math.sin(math.radians(20))
-    Rll = np.array([[-1, 0, 0], [0, -c, s], [0, s, c]], float).T
-    Rll = np.column_stack([(-1, 0, 0), (0, -c, s), (0, s, c)])
-    t = np.array([xR + 40.0, -203.0, 272.0]) - Rll @ np.array([79.5, 8.8, 16.2])
-    place(ll, M(Rll, t), "limelight", 21, (0, -70, 30), sku="3122-0002-0001")
-    llm = cq_proto("ll_mount", ll_mount(), M_PRINT, "PRINT-LL-MOUNT", "Кронштейн Limelight (печать)")
-    place(llm, np.eye(4), "ll_mount", 21, (40, -30, 0))
-    # датчик цвета — снаружи левой стенки дорожки, смотрит в дорожку
+    Rs = np.array([[0, 0, 1], [1, 0, 0], [0, 1, 0]], float)
+    place_centered(sw, Rs, (xR + 14.0, -183.0, 262.0), "power_switch", 20, (60, 0, 0), "3103-0005-0001")
+    # датчик цвета — снаружи левой стенки колена, видит мяч №2 через окно
     cs = vendor_proto("v_cs", "REV-31-1557")
-    Dy, Dz = R.D
-    Ny, Nz = R.N
-    Rc = np.column_stack([(0, Dy, Dz), (-1, 0, 0), (0, Ny, Nz)])   # X_v -> D, Y_v -> -X, Z_v -> N
-    y0, z0 = R.ramp_pt(172.0, 18.0)
-    t = np.array([-R.LANE_HALF - 1.6, y0, z0])
-    place(cs, M(Rc, t), "color_sensor", 21, (-60, 0, 0), sku="REV-31-1557")
-
-
-def ll_mount():
-    xR = XO
-    base = cq.Workplane("XY").box(4, 40, 64, centered=False).translate((xR, -206, 236))
-    shelf = cq.Workplane("XY").box(60, 8, 30, centered=False).translate((xR, -206, 248))
-    m = base.union(shelf)
-    for zz in (240, 256, 288):
-        for yy in (-200, -184):
-            m = m.cut(cq.Workplane("YZ").center(yy, zz).circle(2.1).extrude(8).translate((xR - 1, 0, 0)))
-    return m
+    Rc = np.column_stack([(0, 1, 0), (-1, 0, 0), (0, 0, 1)])
+    b2 = ball_pos(2)
+    place_centered(cs, Rc, (-R.LANE_HALF - 3 - 8.6, b2[1], b2[2]), "color_sensor", 21, (-60, 0, 0), "REV-31-1557")
 
 
 SIGN_L, SIGN_H, SIGN_T = 230.0, 66.0, 3.0      # табличка: R402 ≥ 165,1 × 63,5 мм
 SIGN_DIGIT_H = 48.0                            # R403: 57 ± 12,7 мм (2,25″ ± 0,5″)
 SIGN_Y = (-40.0, 176.0)                        # стойки в отверстиях сетки: столбцы 22 и 49
-SIGN_Z = 272.0                                 # ряд 25
+SIGN_Z = 248.0                                 # ряд 22 (v3: пластины ниже)
 
 
 def sign_digits(font):
@@ -805,15 +1009,13 @@ def build_signs_balls():
             xs = (xR + 12.3) if sx > 0 else (xL - 12.3)
             place(so, axis_place("1501-0006-0240", xs, yy, SIGN_Z), f"sign_{side}_standoff{k}", 23, (sx * 30, 0, 0),
                   sku="1501-0006-0240")
-    f_reach, s_ball1, s_finger, pivot = R.gate_geometry()
     ball = cq.Workplane("XY").sphere(R.BALL_R)
     for k in range(5):
         ball = ball.cut(cq.Workplane("XY").circle(7).extrude(80, both=True).rotate((0, 0, 0), (1, 0, 0), 36 * k)
                         .rotate((0, 0, 0), (0, 0, 1), 72 * k))
     bp = cq_proto("pollen", ball, M_POLLEN, "POLLEN", "POLLEN")
-    for k in range(4):
-        y, z = R.ramp_pt(s_ball1 + 71.1 * k, R.BALL_R)
-        place(bp, M(t=(0, y, z)), f"pollen_{k + 1}", 23, (0, 60 + 30 * k, 120), sku="POLLEN", label=k == 0)
+    for k in range(1, 5):
+        place(bp, M(t=ball_pos(k)), f"pollen_{k}", 23, (0, 40 + 30 * k, 120), sku="POLLEN", label=k == 1)
 
 
 def build_kit_only():
@@ -827,11 +1029,11 @@ def build_all():
     build_plates()
     build_brackets_and_standoffs()
     build_ramp()
+    build_chute()
     build_conveyor()
     build_intake()
     build_conveyor_motor()
-    build_flywheel()
-    build_gate()
+    build_turret()
     build_electronics()
     build_signs_balls()
     build_kit_only()
@@ -995,7 +1197,7 @@ def inst_bbox(it):
 
 
 # исходные номера -> итоговые 22 шага (5 — сверловка, 21 — проводка: без новых деталей)
-REMAP = {8: 6, 9: 8, 10: 9, 11: 10, 12: 11, 13: 12, 14: 13, 15: 14, 16: 15, 17: 16, 18: 17, 19: 18, 20: 19, 21: 20, 23: 22}
+REMAP = {}   # v3: шаги проставлены сразу финальными номерами (1–23)
 
 
 def main():
@@ -1014,6 +1216,25 @@ def main():
     env = dict(width=float(hi[0] - lo[0]), length=float(hi[1] - lo[1]), height=float(hi[2] - min(0, lo[2])),
                min=[round(v, 2) for v in lo], max=[round(v, 2) for v in hi])
     print("envelope (по реальной геометрии):", {k: (round(v, 1) if isinstance(v, float) else v) for k, v in env.items()})
+    # v3: поворот турели — поворотные детали (шаги 15–19) не должны задевать боковые пластины ниже их верха
+    rot = [it for it in INST if 15 <= it["step"] <= 19]
+    x_max, worst = 0.0, None
+    for phi in range(-int(R.TURRET_RANGE), int(R.TURRET_RANGE) + 1, 5):
+        c, s = math.cos(math.radians(phi)), math.sin(math.radians(phi))
+        for it in rot:
+            a, b = inst_bbox(it)
+            if a[2] > R.PLATE_TOP:
+                continue
+            for cx in (a[0], b[0]):
+                for cyy in (a[1], b[1]):
+                    dy = cyy - R.TURRET_Y
+                    xr = cx * c - dy * s
+                    if abs(xr) > x_max:
+                        x_max, worst = abs(xr), (it["name"], phi)
+    env["turret"] = dict(range_deg=R.TURRET_RANGE, x_max=round(x_max, 1), clearance=round(R.PL_X - x_max, 1),
+                         worst=worst, axis_y=round(R.TURRET_Y, 1),
+                         balls=[[round(v, 1) for v in ball_pos(k)] for k in range(1, 5)])
+    print("турель ±%d°: max |X| = %.1f (до пластины %.1f мм), %s" % (R.TURRET_RANGE, x_max, R.PL_X - x_max, worst))
     tris = write_glb(os.path.join(OUT, "shmel_detail.glb"), INST)
     print("GLB треугольников:", tris, "экземпляров:", len(INST), "прототипов:", len({i['proto'] for i in INST}))
     # метаданные для инструкции

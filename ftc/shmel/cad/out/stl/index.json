@@ -42,6 +42,62 @@
   "proto": "lip_hanger_R"
  },
  {
+  "file": "chute.stl",
+  "sku": "PRINT-CHUTE",
+  "name": "Колено подачи: мяч огибает R1 и уходит вверх",
+  "qty": 1,
+  "proto": "chute"
+ },
+ {
+  "file": "turret_deck.stl",
+  "sku": "PRINT-TURRET-DECK",
+  "name": "Плита турели (держит подшипник 120 мм)",
+  "qty": 1,
+  "proto": "turret_deck"
+ },
+ {
+  "file": "deck_bracket_L.stl",
+  "sku": "PRINT-DECK-BRACKET",
+  "name": "Уголок плиты турели → боковая пластина (левый)",
+  "qty": 2,
+  "proto": "deck_bracket_L_0,deck_bracket_L_144"
+ },
+ {
+  "file": "deck_bracket_R.stl",
+  "sku": "PRINT-DECK-BRACKET",
+  "name": "Уголок плиты турели → боковая пластина (правый)",
+  "qty": 2,
+  "proto": "deck_bracket_R_40,deck_bracket_R_144"
+ },
+ {
+  "file": "turret_clamp_tab.stl",
+  "sku": "PRINT-TURRET-CLAMP",
+  "name": "Лапка под внутреннее кольцо подшипника",
+  "qty": 3,
+  "proto": "turret_clamp"
+ },
+ {
+  "file": "turret_ring_gear.stl",
+  "sku": "PRINT-TURRET-GEAR",
+  "name": "Поворотное основание с венцом MOD 0.8, 190 зуб.",
+  "qty": 1,
+  "proto": "turret_base"
+ },
+ {
+  "file": "cheek_bracket_L.stl",
+  "sku": "PRINT-CHEEK-BRACKET",
+  "name": "Уголок щеки → основание (левый)",
+  "qty": 1,
+  "proto": "cheek_bracket_L"
+ },
+ {
+  "file": "cheek_bracket_R.stl",
+  "sku": "PRINT-CHEEK-BRACKET",
+  "name": "Уголок щеки → основание (правый)",
+  "qty": 1,
+  "proto": "cheek_bracket_R"
+ },
+ {
   "file": "hood_rib_L.stl",
   "sku": "PRINT-HOOD-RIB",
   "name": "Ребро капота (левый)",
@@ -56,23 +112,23 @@
   "proto": "hood_rib_R"
  },
  {
-  "file": "gate_finger.stl",
+  "file": "gate_paddle.stl",
   "sku": "PRINT-GATE-FINGER",
-  "name": "Палец шлюза",
+  "name": "Лопатка шлюза",
   "qty": 1,
   "proto": "gate_finger"
  },
  {
-  "file": "servo_mount.stl",
-  "sku": "PRINT-SERVO-MOUNT",
-  "name": "Крепление сервы",
+  "file": "roof_honeycomb.stl",
+  "sku": "PRINT-ROOF",
+  "name": "Крыша турели с сотами",
   "qty": 1,
-  "proto": "servo_mount"
+  "proto": "roof"
  },
  {
   "file": "limelight_mount.stl",
   "sku": "PRINT-LL-MOUNT",
-  "name": "Кронштейн Limelight 3A",
+  "name": "Кронштейн Limelight 3A на турели",
   "qty": 1,
   "proto": "ll_mount"
  },
@@ -93,8 +149,8 @@
  {
   "file": "chute_clip.stl",
   "sku": "PRINT-CHUTE-CLIP",
-  "name": "Клипса стенки дорожки/воронки",
-  "qty": 10,
+  "name": "Клипса стенки воронки",
+  "qty": 4,
   "proto": "chute_clip"
  }
 ]

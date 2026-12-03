@@ -26,10 +26,16 @@ STL = os.path.join(HERE, "out", "stl")
 FILES = OrderedDict([
     ("bracket", ("plate_bracket", "Уголок стенки: стенка → рама Strafer")),
     ("lip_hanger", ("lip_hanger", "Держатель губы рампы")),
+    ("chute", ("chute", "Колено подачи: мяч огибает R1 и уходит вверх")),
+    ("turret_deck", ("turret_deck", "Плита турели (держит подшипник 120 мм)")),
+    ("deck_bracket", ("deck_bracket", "Уголок плиты турели → боковая пластина")),
+    ("turret_base", ("turret_ring_gear", "Поворотное основание с венцом MOD 0.8, 190 зуб.")),
+    ("turret_clamp", ("turret_clamp_tab", "Лапка под внутреннее кольцо подшипника")),
+    ("cheek_bracket", ("cheek_bracket", "Уголок щеки → основание")),
     ("hood_rib", ("hood_rib", "Ребро капота")),
-    ("gate_finger", ("gate_finger", "Палец шлюза")),
-    ("servo_mount", ("servo_mount", "Крепление сервы")),
-    ("ll_mount", ("limelight_mount", "Кронштейн Limelight 3A")),
+    ("gate_finger", ("gate_paddle", "Лопатка шлюза")),
+    ("roof", ("roof_honeycomb", "Крыша турели с сотами")),
+    ("ll_mount", ("limelight_mount", "Кронштейн Limelight 3A на турели")),
     ("sign", ("sign_plate", "Табличка номера (основа)")),
 ])
 
@@ -102,7 +108,7 @@ def main():
         index.append(dict(file="sign_digits.stl", sku="PRINT-SIGN", name="Цифры номера (белые), вторым цветом", qty=4,
                           proto="sign_num"))
     write_stl(chute_clip(), os.path.join(STL, "chute_clip.stl"))
-    index.append(dict(file="chute_clip.stl", sku="PRINT-CHUTE-CLIP", name="Клипса стенки дорожки/воронки", qty=10,
+    index.append(dict(file="chute_clip.stl", sku="PRINT-CHUTE-CLIP", name="Клипса стенки воронки", qty=4,
                       proto="chute_clip"))
     json.dump(index, open(os.path.join(STL, "index.json"), "w"), ensure_ascii=False, indent=1)
     for e in index:
